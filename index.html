@@ -3055,6 +3055,48 @@
     const cachedUniformPages = new Map();
     const cachedRealCharacterImages = new Map();
 
+    async function fetchAniListWithRetry(query, variables = {}, { retries = 2 } = {}) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(ANILIST_GRAPHQL_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ query, variables })
+          });
+          if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
+            const retryAfterSec = Number(res.headers?.get?.("Retry-After"));
+            const waitMs = Number.isFinite(retryAfterSec) && retryAfterSec > 0
+              ? Math.min(retryAfterSec * 1000, 4000)
+              : 850 * (attempt + 1);
+            lastErr = new Error(res.status === 429
+              ? "AniList 請求過於頻繁 (HTTP 429)"
+              : `AniList 伺服器忙碌 (HTTP ${res.status})`);
+            if (attempt < retries) {
+              await new Promise((r) => setTimeout(r, waitMs));
+              continue;
+            }
+            throw lastErr;
+          }
+          if (!res.ok) {
+            throw new Error(`AniList API 回應錯誤 (HTTP ${res.status})`);
+          }
+          const json = await res.json();
+          if (json.errors) {
+            throw new Error(json.errors[0]?.message || "AniList GraphQL 查詢錯誤");
+          }
+          return json;
+        } catch (err) {
+          lastErr = err;
+          const isHttpRetry = /HTTP (429|502|503|504)/.test(String(err?.message || ""));
+          if (!isHttpRetry || attempt >= retries) {
+            throw lastErr;
+          }
+        }
+      }
+      throw lastErr || new Error("AniList 連線失敗");
+    }
+
     async function fetchUniformCharactersPage(page, perPage = 50) {
       const query = `
         query ($page: Int, $perPage: Int) {
@@ -3065,14 +3107,7 @@
           }
         }
       `;
-      const res = await fetch(ANILIST_GRAPHQL_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ query, variables: { page, perPage } })
-      });
-      if (!res.ok) throw new Error(`AniList API 回應錯誤 (${res.status})`);
-      const json = await res.json();
-      if (json.errors) throw new Error(json.errors[0]?.message || "AniList GraphQL 查詢錯誤");
+      const json = await fetchAniListWithRetry(query, { page, perPage });
       return json?.data?.Page?.characters || [];
     }
 
@@ -3088,14 +3123,7 @@
           }
         }
       `;
-      const res = await fetch(ANILIST_GRAPHQL_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ query, variables: { ids: cleanIds, perPage: cleanIds.length } })
-      });
-      if (!res.ok) throw new Error(`AniList API 回應錯誤 (${res.status})`);
-      const json = await res.json();
-      if (json.errors) throw new Error(json.errors[0]?.message || "AniList GraphQL 查詢錯誤");
+      const json = await fetchAniListWithRetry(query, { ids: cleanIds, perPage: cleanIds.length });
       return json?.data?.Page?.characters || [];
     }
 
@@ -3325,18 +3353,27 @@ async function fetchCellPortraitImage() {
         targetPages.add(Math.floor(Math.random() * approxMaxPage) + 1);
       }
 
+      let lastPageErr = null;
       const [pageResults, broadChars] = await Promise.all([
         Promise.all(
           Array.from(targetPages).map(async (p) => {
-            let chars = cachedUniformPages.get(p);
-            if (!chars) {
-              chars = await fetchUniformCharactersPage(p, perPage);
-              if (chars && chars.length > 0) cachedUniformPages.set(p, chars);
+            try {
+              let chars = cachedUniformPages.get(p);
+              if (!chars) {
+                chars = await fetchUniformCharactersPage(p, perPage);
+                if (chars && chars.length > 0) cachedUniformPages.set(p, chars);
+              }
+              return chars || [];
+            } catch (err) {
+              lastPageErr = err;
+              return [];
             }
-            return chars || [];
           })
         ),
-        fetchCharactersByIds(generateBroadCharacterIds(120)).catch(() => [])
+        fetchCharactersByIds(generateBroadCharacterIds(120)).catch((err) => {
+          if (!lastPageErr) lastPageErr = err;
+          return [];
+        })
       ]);
 
       const mergedMap = new Map();
@@ -3345,7 +3382,7 @@ async function fetchCellPortraitImage() {
       }
 
       const pool = Array.from(mergedMap.values());
-      if (pool.length === 0) throw new Error("AniList 暫時未回傳角色清單");
+      if (pool.length === 0) throw (lastPageErr || new Error("AniList 暫時未回傳角色清單"));
 
       const picked = [];
       for (let i = 0; i < count; i++) {
@@ -3805,12 +3842,18 @@ async function fetchCellPortraitImage() {
 
         document.getElementById("pullResultsSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
+        const rawMsg = String(err?.message || "");
+        const reasonHint = /429/.test(rawMsg)
+          ? "AniList 請求過於頻繁（HTTP 429），請稍候數秒再試"
+          : /HTTP \d+/.test(rawMsg)
+            ? rawMsg
+            : "可能是瀏覽器/預覽框或網路阻擋連線";
         statusBadge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
         statusBadge.textContent = "⚠ 暫時無法連線請重新連線";
         showBanner({
           type: "warn",
           title: "暫時無法連線請重新連線",
-          text: "暫時無法連線請重新連線（未扣除金幣）。"
+          text: `暫時無法連線請重新連線（${reasonHint}；未扣除金幣）。`
         });
       } finally {
         isPulling = false;
@@ -11273,7 +11316,7 @@ function renderHonorHallUI() {
   function renderPkGame() {
     const area = document.getElementById("otakuPkGameArea");
     if (!area) return;
-    ensurePkPortraits();
+    if (typeof activeTab !== "undefined" && activeTab === "otaku") ensurePkPortraits();
     initPkDefenseIfNeeded();
 
     const pk = otakuState.pk;
@@ -11643,6 +11686,7 @@ function renderHonorHallUI() {
     work: "全職獵人",
     badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
     cardClass: "from-emerald-50 to-lime-50 border-emerald-300",
+    verifiedImg: "https://s4.anilist.co/file/anilistcdn/character/large/b30-lyFExKyDhefc.jpg",
     fallbackImg: typeof createSvgDataUri === "function" ? createSvgDataUri("#064e3b", "#15803d", "#bef264", "小傑", "全職獵人") : "",
     tauntSelect: "「最初是石頭……我要拿出全部的念來跟你比猜猜拳！」"
   };
@@ -11654,7 +11698,7 @@ function renderHonorHallUI() {
   ];
 
   const rpsPortraitCache = {
-    gon: null,
+    gon: GON_CPU.verifiedImg,
     loading: false,
     loaded: false,
     attempted: false
@@ -11680,9 +11724,11 @@ function renderHonorHallUI() {
         const json = await res.json();
         const jImg = json?.data?.gon?.image?.large || json?.data?.gon?.image?.medium || "";
         if (jImg) {
-          rpsPortraitCache.gon = jImg;
+          if (jImg !== rpsPortraitCache.gon) {
+            rpsPortraitCache.gon = jImg;
+            updated = true;
+          }
           rpsPortraitCache.loaded = true;
-          updated = true;
         }
       }
     } catch (_) {
@@ -12054,7 +12100,7 @@ function renderHonorHallUI() {
   function renderRpsGame() {
     const area = document.getElementById("otakuRpsGameArea");
     if (!area) return;
-    ensureRpsGonPortrait();
+    if (typeof activeTab !== "undefined" && activeTab === "otaku") ensureRpsGonPortrait();
 
     const rps = otakuState.rps;
     if (rps.phase === "select" || !rps.playerCard) {
@@ -12064,7 +12110,7 @@ function renderHonorHallUI() {
           <!-- 電腦對手：小傑 -->
           <div class="rounded-2xl border-2 bg-gradient-to-br ${GON_CPU.cardClass} p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
-              <img src="${escapeHtml(getGonPortrait())}" alt="小傑" onerror="this.onerror=null;this.src='${escapeHtml(GON_CPU.fallbackImg)}';" class="w-16 h-20 rounded-xl object-cover object-top border-2 border-white shadow-sm bg-slate-900 shrink-0" />
+              <img src="${escapeHtml(getGonPortrait())}" alt="小傑" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(GON_CPU.fallbackImg)}';" class="w-16 h-20 rounded-xl object-cover object-top border-2 border-white shadow-sm bg-slate-900 shrink-0" />
               <div class="min-w-0 space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-700 text-white">固定對手（電腦）</span>
@@ -12206,7 +12252,7 @@ function renderHonorHallUI() {
           </div>
 
           <div class="md:col-span-4 rounded-2xl border-2 bg-gradient-to-br ${GON_CPU.cardClass} p-3 flex items-center gap-3">
-            <img src="${escapeHtml(getGonPortrait())}" alt="小傑" onerror="this.onerror=null;this.src='${escapeHtml(GON_CPU.fallbackImg)}';" class="w-16 h-20 rounded-xl object-cover object-top border-2 border-white shadow bg-slate-900 shrink-0" />
+            <img src="${escapeHtml(getGonPortrait())}" alt="小傑" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(GON_CPU.fallbackImg)}';" class="w-16 h-20 rounded-xl object-cover object-top border-2 border-white shadow bg-slate-900 shrink-0" />
             <div class="min-w-0">
               <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-700 text-white">電腦對手</span>
               <div class="font-serif-tc text-sm sm:text-base font-black text-stone-900 truncate mt-0.5">${escapeHtml(GON_CPU.name)}</div>
