@@ -2595,7 +2595,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="honorSummaryBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
-              已解鎖 0 / 80（0%）
+              已解鎖 0 / 74（0%）
             </span>
             <button
               type="button"
@@ -3483,7 +3483,8 @@ async function fetchCellPortraitImage() {
           cellGameCompleted: false,
           teamFiveSameSeriesCompleted: false,
           kaitoCompleted: false,
-          otakuGameCompleted: false
+          otakuGameCompleted: false,
+          crossoverCompleted: false
         },
         claimedFirstTimeSupplies: [],
         teamBattleLastRewardDate: null,
@@ -8069,6 +8070,15 @@ async function fetchCellPortraitImage() {
           unlocked: Boolean(player.supplyStats?.kaitoCompleted || player.kaitoLastRewardDate)
         },
         {
+          id: "first_crossover_battle",
+          category: "gameplay",
+          categoryLabel: "登入與玩法",
+          condition: "首次完成跨作品亂鬥(不論輸贏)",
+          rewardText: "領取金幣20",
+          gold: 20,
+          unlocked: Boolean(player.supplyStats?.crossoverCompleted || player.crossoverLastRewardDate)
+        },
+        {
           id: "first_otaku_any_game",
           category: "gameplay",
           categoryLabel: "登入與玩法",
@@ -11098,23 +11108,38 @@ async function claimCrossoverWinReward() {
 function finishCrossoverMatch(winner, meta = {}) {
   xbState.winner = winner;
   xbState.phase = "finished";
-  if (winner === "player" && typeof player !== "undefined") {
-    if (!player.honorStats || typeof player.honorStats !== "object") player.honorStats = {};
-    let honorUpdated = false;
-    if (xbState.playerHp === 500 && !player.honorStats.crossoverPerfectDefenseWin) {
-      player.honorStats.crossoverPerfectDefenseWin = true;
-      honorUpdated = true;
+  if (typeof player !== "undefined") {
+    if (!player.supplyStats || typeof player.supplyStats !== "object") {
+      player.supplyStats = { ...createDefaultState().supplyStats };
     }
-    if (xbState.round === 1 && meta.playerUsedUlt && !player.honorStats.crossoverOneShotUltWin) {
-      player.honorStats.crossoverOneShotUltWin = true;
-      honorUpdated = true;
+    let stateChanged = false;
+    if (!player.supplyStats.crossoverCompleted) {
+      player.supplyStats.crossoverCompleted = true;
+      stateChanged = true;
     }
-    if (xbState.playerHp > 0 && xbState.playerHp <= 50 && !player.honorStats.crossoverClutchLowHpWin) {
-      player.honorStats.crossoverClutchLowHpWin = true;
-      honorUpdated = true;
+    if (winner === "player") {
+      if (!player.honorStats || typeof player.honorStats !== "object") player.honorStats = {};
+      if (xbState.playerHp === 500 && !player.honorStats.crossoverPerfectDefenseWin) {
+        player.honorStats.crossoverPerfectDefenseWin = true;
+        stateChanged = true;
+      }
+      if (xbState.round === 1 && meta.playerUsedUlt && !player.honorStats.crossoverOneShotUltWin) {
+        player.honorStats.crossoverOneShotUltWin = true;
+        stateChanged = true;
+      }
+      if (xbState.playerHp > 0 && xbState.playerHp <= 50 && !player.honorStats.crossoverClutchLowHpWin) {
+        player.honorStats.crossoverClutchLowHpWin = true;
+        stateChanged = true;
+      }
     }
-    if (honorUpdated && typeof savePlayerState === "function") savePlayerState(player);
-    if (typeof evaluateHonorTitles === "function") evaluateHonorTitles({ notifyNew: true });
+    if (stateChanged && typeof savePlayerState === "function") savePlayerState(player);
+    if (winner === "player" && typeof evaluateHonorTitles === "function") {
+      evaluateHonorTitles({ notifyNew: true });
+    }
+    if (typeof updateSupplyTabBadge === "function") updateSupplyTabBadge();
+    if (typeof activeTab !== "undefined" && activeTab === "supply" && typeof renderSupplyHallUI === "function") {
+      renderSupplyHallUI();
+    }
   }
   renderCrossoverUI();
   if (winner === "player") {
