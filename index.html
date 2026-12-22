@@ -531,6 +531,26 @@
       border-color: transparent transparent transparent currentColor;
     }
 
+    /* ---------- 對戰場：跨作品亂鬥 樣式與動畫 ---------- */
+    @keyframes xbStagePop {
+      0% { transform: scale(0.82) translateY(8px); opacity: 0; }
+      65% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .xb-stage-pop {
+      animation: xbStagePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes xbUltFlash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45); }
+      50% { box-shadow: 0 0 26px 4px rgba(251, 191, 36, 0.85); }
+    }
+    .xb-ult-flash {
+      animation: xbUltFlash 0.65s ease-in-out 2;
+    }
+    .xb-hp-bar {
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
 
     @keyframes hitShake {
       0%, 100% { transform: translateX(0); }
@@ -767,7 +787,7 @@
                 AniList GraphQL 即時資料庫連線
               </span>
               <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-stone-900">
-                動漫抽卡大戰
+                全次元角色召喚陣
               </h2>
             </div>
             <div class="text-right text-xs text-stone-500">
@@ -1001,12 +1021,12 @@
               對戰場
             </h2>
             <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-              選擇想挑戰的對戰模式：五將接力「團體戰」、戰棋走位「忍者修行」、極限總傷害「賽魯遊戲」、六角棋盤智鬥「追捕怪盜」，或每日爬塔挑戰「無限城」。
+              選擇想挑戰的對戰模式：五將接力「團體戰」、戰棋走位「忍者修行」、極限總傷害「賽魯遊戲」、六角棋盤智鬥「追捕怪盜」、每日爬塔「無限城」，或手牌組合對決「跨作品亂鬥」。
             </p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button
             type="button"
             data-battle-game="team"
@@ -1065,6 +1085,18 @@
               <span id="badgeCastleFloor" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">第 1 層・今日可戰</span>
             </div>
             <p class="text-xs text-stone-600">每日挑戰 1 次、進度累積！五張卡無加成減損直面隨機魔王，擊敗可收服卡片並上樓（尾數 1 層必中 UR）。</p>
+          </button>
+
+          <button
+            type="button"
+            data-battle-game="crossover"
+            class="battle-sub-btn text-left p-4 rounded-2xl border-2 border-stone-200 hover:border-emerald-500 bg-white transition cursor-pointer space-y-1"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-serif-tc font-black text-base text-stone-900">6. 跨作品亂鬥</span>
+              <span id="badgeCrossoverDaily" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">今日可領 1 卡</span>
+            </div>
+            <p class="text-xs text-stone-600">10 名跨作品角色＋隨機敵人！每回合從 5 張「近・遠・防・X」中選 3 張對決，單雙回合輪流先攻！</p>
           </button>
         </div>
       </div>
@@ -1723,6 +1755,27 @@
           </div>
           <div id="castleRosterGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
         </div>
+      </div>
+
+      <!-- ==================== GAME 6: 跨作品亂鬥 ==================== -->
+      <div id="battle-panel-crossover" class="hidden bg-[#fffdf9] border border-stone-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+          <div>
+            <h3 class="font-serif-tc text-lg sm:text-xl font-bold text-stone-900">6. 跨作品亂鬥（手牌組合對決）</h3>
+            <p class="text-xs text-stone-500 mt-0.5">
+              全角色皆為 <strong>ATK 100 / HP 500</strong>。每回合各從 5 張「近・遠・防・X」完全隨機手牌中選 3 張出招（下回合補 3 張隨機牌，剩餘 2 張不變），單數回合我方先攻、雙數回合敵方先攻！每日獲勝最多領取 <strong>1 張</strong>卡片（稀有度同一般抽卡機率，領後仍可無限遊玩）。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="crossoverDailyStatusText" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">
+              今日獎勵卡：尚未領取
+            </span>
+            <button id="btnCrossoverBackSelect" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer transition">
+              重選角色
+            </button>
+          </div>
+        </div>
+        <div id="crossoverGameArea" class="space-y-4"></div>
       </div>
     </section>
 <!-- ==================== TAB 3.5: RAID (討伐戰) ==================== -->
@@ -2542,7 +2595,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="honorSummaryBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
-              已解鎖 0 / 74（0%）
+              已解鎖 0 / 80（0%）
             </span>
             <button
               type="button"
@@ -3418,7 +3471,10 @@ async function fetchCellPortraitImage() {
           fiveUrCellAttack: false,
           fiveDragonBallUrCellAttack: false,
           kaitoWinningDetectives: [],
-          rpsFiveWinStreak: false
+          rpsFiveWinStreak: false,
+          crossoverPerfectDefenseWin: false,
+          crossoverOneShotUltWin: false,
+          crossoverClutchLowHpWin: false
         },
         supplyStats: {
           firstLoginDone: true,
@@ -3433,6 +3489,7 @@ async function fetchCellPortraitImage() {
         teamBattleLastRewardDate: null,
         shinjukuLastRewardDate: null,
         kaitoLastRewardDate: null,
+        crossoverLastRewardDate: null,
         otakuPkRewardDate: null,
         otakuRpsRewardDate: null,
         cellBestDamage: 0,
@@ -3524,6 +3581,7 @@ async function fetchCellPortraitImage() {
             },
             claimedFirstTimeSupplies: Array.isArray(parsed.claimedFirstTimeSupplies) ? parsed.claimedFirstTimeSupplies : [],
             kaitoLastRewardDate: typeof parsed.kaitoLastRewardDate === "string" ? parsed.kaitoLastRewardDate : null,
+            crossoverLastRewardDate: typeof parsed.crossoverLastRewardDate === "string" ? parsed.crossoverLastRewardDate : null,
             otakuPkRewardDate: typeof parsed.otakuPkRewardDate === "string" ? parsed.otakuPkRewardDate : null,
             otakuRpsRewardDate: typeof parsed.otakuRpsRewardDate === "string" ? parsed.otakuRpsRewardDate : null,
             cellClaimedMilestones: Array.isArray(parsed.cellClaimedMilestones) ? parsed.cellClaimedMilestones : [],
@@ -4230,11 +4288,13 @@ async function fetchCellPortraitImage() {
             b.classList.toggle("bg-sky-50/70", active && game === "kaito");
             b.classList.toggle("border-indigo-600", active && game === "castle");
             b.classList.toggle("bg-indigo-50/70", active && game === "castle");
+            b.classList.toggle("border-emerald-600", active && game === "crossover");
+            b.classList.toggle("bg-emerald-50/70", active && game === "crossover");
             b.classList.toggle("border-stone-200", !active);
             b.classList.toggle("bg-white", !active);
           });
 
-          ["team", "shinjuku", "cell", "kaito", "castle"].forEach((g) => {
+          ["team", "shinjuku", "cell", "kaito", "castle", "crossover"].forEach((g) => {
             document.getElementById(`battle-panel-${g}`)?.classList.toggle("hidden", g !== game);
           });
 
@@ -4254,6 +4314,9 @@ async function fetchCellPortraitImage() {
           if (game === "castle") {
             renderInfiniteCastleUI();
             ensureInfiniteCastleBoss();
+          }
+          if (game === "crossover") {
+            if (typeof renderCrossoverUI === "function") renderCrossoverUI();
           }
         });
       });
@@ -4359,6 +4422,24 @@ async function fetchCellPortraitImage() {
         bCastle.className = usedToday
           ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600"
           : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900";
+      }
+
+      const xbDone = player.crossoverLastRewardDate === today;
+      const bXb = document.getElementById("badgeCrossoverDaily");
+      if (bXb) {
+        bXb.textContent = xbDone ? "今日獎勵已領" : "今日可領 1 卡";
+        bXb.className = xbDone
+          ? "text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600"
+          : "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      }
+      const xbStatus = document.getElementById("crossoverDailyStatusText");
+      if (xbStatus) {
+        xbStatus.textContent = xbDone
+          ? "今日獎勵卡：已領取（仍可無限遊玩）"
+          : "今日獎勵卡：尚未領取（首勝贈 1 張）";
+        xbStatus.className = xbDone
+          ? "text-[11px] font-bold px-2.5 py-1 rounded-full bg-stone-200 text-stone-600"
+          : "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900";
       }
     }
 
@@ -7601,7 +7682,7 @@ async function fetchCellPortraitImage() {
       const titles = Array.isArray(player.unlockedTitles) ? player.unlockedTitles : [];
 
       if (titles.length === 0) {
-        countHint.textContent = "已解鎖 0 / 74 個稱號";
+        countHint.textContent = "已解鎖 0 / 80 個稱號";
         titlesContainer.innerHTML = `<span class="text-xs text-stone-400 italic">尚未解鎖任何稱號 — 達成榮譽榜條件後將自動展示於此</span>`;
       } else {
         const eq = player.equippedTitle;
@@ -9941,6 +10022,9 @@ function buildHonorTitleList() {
       };
     })(),
     flagItem("t77", "猜拳之王", "猜拳大對決", "在猜拳大對決中連勝五場", stats.rpsFiveWinStreak, "在猜拳大對決中完成 5 連勝"),
+    flagItem("t78", "絕對防禦", "跨作品亂鬥", "在跨作品亂鬥中獲勝且未受到任何傷害", stats.crossoverPerfectDefenseWin, "在跨作品亂鬥中以滿血（HP 500）獲勝"),
+    flagItem("t79", "一發入魂", "跨作品亂鬥", "在跨作品亂鬥中於第一回合打出絕招並直接獲勝", stats.crossoverOneShotUltWin, "在跨作品亂鬥中第 1 回合施放絕招直接擊倒對手"),
+    flagItem("t80", "絕體絕命", "跨作品亂鬥", "在跨作品亂鬥中獲勝，且獲勝時的HP為50或50以下", stats.crossoverClutchLowHpWin, "在跨作品亂鬥中以 HP 50 以下（含 50）獲勝"),
     countItem("t10", "Z戰士", "七龍珠系列", "收集到 20 個不重複的七龍珠系列作品的卡片", 20, (c) => honorMatchesSeries(c, "dragonBall")),
     rosterItem("t11", "超級賽亞人", "七龍珠系列", "收集到七龍珠系列作品的孫悟空、孫悟飯、孫悟天、達爾/貝吉塔、特南克斯、小芳/芳", "dragonBall", [
       { key: "goku", label: "孫悟空" }, { key: "gohan", label: "孫悟飯" }, { key: "goten", label: "孫悟天" },
@@ -10486,6 +10570,7 @@ function renderHonorHallUI() {
       });
 
       initBattleTabs();
+      if (typeof initCrossoverBrawl === "function") initCrossoverBrawl();
       initSupplyHallControls();
       bindUrCardTiltEffect();
       updateSoundToggleUI();
@@ -10496,6 +10581,1134 @@ function renderHonorHallUI() {
 
       showWelcomeModal(loginNotice);
     });
+
+/* ================= 對戰場 6：跨作品亂鬥 ================= */
+const CROSSOVER_SYMBOLS = ["近", "遠", "防", "X"];
+const CROSSOVER_SYMBOL_META = {
+  "近": { label: "近", sub: "近戰", cls: "bg-rose-50 border-rose-500 text-rose-800 hover:bg-rose-100", badge: "bg-rose-600 text-white" },
+  "遠": { label: "遠", sub: "遠攻", cls: "bg-sky-50 border-sky-500 text-sky-800 hover:bg-sky-100", badge: "bg-sky-600 text-white" },
+  "防": { label: "防", sub: "防禦", cls: "bg-emerald-50 border-emerald-500 text-emerald-800 hover:bg-emerald-100", badge: "bg-emerald-600 text-white" },
+  "X":  { label: "X",  sub: "奧義", cls: "bg-amber-50 border-amber-500 text-amber-900 hover:bg-amber-100", badge: "bg-amber-500 text-stone-950" }
+};
+
+const CROSSOVER_ROSTER = [
+  {
+    id: "goku",
+    anilistId: 246,
+    mediaIds: [223, 813],
+    name: "孫悟空",
+    work: "七龍珠",
+    ult: "龜派氣功！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/246-wsRRr6z1kii8.png",
+    fallbackImg: createSvgDataUri("#c2410c", "#ea580c", "#fef08a", "孫悟空", "七龍珠")
+  },
+  {
+    id: "naruto",
+    anilistId: 17,
+    mediaIds: [20],
+    name: "漩渦鳴人",
+    work: "火影忍者",
+    ult: "影分身之術！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b17-phjcWCkRuIhu.png",
+    fallbackImg: createSvgDataUri("#b45309", "#f97316", "#fef9c3", "漩渦鳴人", "火影忍者")
+  },
+  {
+    id: "ichigo",
+    anilistId: 5,
+    mediaIds: [269],
+    name: "黑崎一護",
+    work: "死神",
+    ult: "斬魄刀 ‧ 万解！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b5-a7bkJgjhhigE.png",
+    fallbackImg: createSvgDataUri("#0f172a", "#334155", "#fb923c", "黑崎一護", "死神")
+  },
+  {
+    id: "gojo",
+    anilistId: 127691,
+    mediaIds: [113415],
+    name: "五條悟",
+    work: "咒術迴戰",
+    ult: "術式 ‧ 無下限！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b127691-9zqh1xpIubn7.png",
+    fallbackImg: createSvgDataUri("#1e1b4b", "#3730a3", "#e0f2fe", "五條悟", "咒術迴戰")
+  },
+  {
+    id: "yusuke",
+    anilistId: 729,
+    mediaIds: [392],
+    name: "浦飯幽助",
+    work: "幽遊白書",
+    ult: "靈丸！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b729-V6GlADOEZv3x.png",
+    fallbackImg: createSvgDataUri("#065f46", "#059669", "#a7f3d0", "浦飯幽助", "幽遊白書")
+  },
+  {
+    id: "frieren",
+    anilistId: 176754,
+    mediaIds: [154587],
+    name: "芙莉蓮",
+    work: "葬送的芙莉蓮",
+    ult: "攻擊魔法！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b176754-PCnpqIOkjhFk.png",
+    fallbackImg: createSvgDataUri("#334155", "#64748b", "#f1f5f9", "芙莉蓮", "葬送的芙莉蓮")
+  },
+  {
+    id: "kenshin",
+    anilistId: 147,
+    mediaIds: [45],
+    name: "緋村劍心",
+    work: "神劍闖江湖",
+    ult: "天翔龍閃！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b147-miunGYp6fkzb.png",
+    fallbackImg: createSvgDataUri("#7f1d1d", "#dc2626", "#fecaca", "緋村劍心", "神劍闖江湖")
+  },
+  {
+    id: "ban",
+    anilistId: 46,
+    mediaIds: [132],
+    name: "美堂蠻",
+    work: "閃靈二人組",
+    ult: "蛇咬！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b46-UJtWIWxPJDdQ.png",
+    fallbackImg: createSvgDataUri("#1e293b", "#475569", "#93c5fd", "美堂蠻", "閃靈二人組")
+  },
+  {
+    id: "saitama",
+    anilistId: 73935,
+    mediaIds: [21087],
+    name: "崎玉",
+    work: "一拳超人",
+    ult: "...普通的一拳...",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b73935-ON5d0mAcrItd.jpg",
+    fallbackImg: createSvgDataUri("#a16207", "#facc15", "#fef2f2", "崎玉", "一拳超人")
+  },
+  {
+    id: "tanjiro",
+    anilistId: 126071,
+    mediaIds: [101922],
+    name: "竈門炭治郎",
+    work: "鬼滅之刃",
+    ult: "火之神 ‧ 神樂！",
+    atk: 100,
+    hp: 500,
+    img: "https://s4.anilist.co/file/anilistcdn/character/large/b126071-BTNEc1nRIv68.png",
+    fallbackImg: createSvgDataUri("#064e3b", "#0f766e", "#fecaca", "炭治郎", "鬼滅之刃")
+  }
+];
+
+const CROSSOVER_RANDOM_ENEMY_ID = "random_pool";
+const CROSSOVER_RANDOM_ENEMY_META = {
+  id: CROSSOVER_RANDOM_ENEMY_ID,
+  name: "全卡池隨機角色",
+  work: "系統隨機抽出",
+  ult: "喝，看招！",
+  atk: 100,
+  hp: 500,
+  img: createSvgDataUri("#312e81", "#6d28d9", "#fde68a", "？", "全卡池隨機"),
+  fallbackImg: createSvgDataUri("#312e81", "#6d28d9", "#fde68a", "？", "全卡池隨機")
+};
+
+const xbState = {
+  phase: "select", // select | loading_enemy | battle | resolving | round_end | finished
+  selectedPlayerId: "goku",
+  selectedEnemyId: "naruto",
+  startError: null,
+  playerFighter: null,
+  enemyFighter: null,
+  enemyRawChar: null,
+  enemyIsRandom: false,
+  playerHp: 500,
+  enemyHp: 500,
+  round: 1,
+  playerHand: [], // [{ id, sym, kept }]
+  enemyHand: [],
+  playerSlotIndices: [], // indices into playerHand (up to 3)
+  enemySlotIndices: [],
+  stageActor: null, // { side: "player"|"enemy", name, img, fallbackImg, quote, badge, kind, dmgText }
+  roundLog: [],
+  winner: null, // "player" | "enemy"
+  isDrawingReward: false,
+  rewardError: null,
+  rewardSkippedDailyLimit: false,
+  rewardCard: null,
+  rewardRec: null,
+  rewardNote: "",
+  timerIds: [],
+  seqCounter: 1
+};
+
+function clearXbTimers() {
+  xbState.timerIds.forEach((id) => clearTimeout(id));
+  xbState.timerIds = [];
+}
+
+function drawXbRandomCard(kept = false) {
+  const sym = CROSSOVER_SYMBOLS[Math.floor(Math.random() * CROSSOVER_SYMBOLS.length)];
+  return { id: xbState.seqCounter++, sym, kept };
+}
+
+function fillXbHand(existingHand, count = 5) {
+  const kept = (existingHand || []).map((c) => ({ ...c, kept: true }));
+  while (kept.length < count) {
+    kept.push(drawXbRandomCard(false));
+  }
+  return kept.slice(0, count);
+}
+
+function consumeXbHandByIndices(hand, slotIndices) {
+  const used = new Set(slotIndices);
+  return hand.filter((_, idx) => !used.has(idx));
+}
+
+function countXbSymbols(syms) {
+  const c = { "近": 0, "遠": 0, "防": 0, "X": 0 };
+  (syms || []).forEach((s) => { if (Object.prototype.hasOwnProperty.call(c, s)) c[s] += 1; });
+  return c;
+}
+
+function evaluateXbFirstAction(syms, ultName) {
+  const c = countXbSymbols(syms);
+  if (c["近"] === 1 && c["遠"] === 1 && c["X"] === 1) {
+    return { kind: "ult", quote: ultName || "喝，看招！", damage: 500, badge: "絕招 500" };
+  }
+  if (c["近"] === 3) {
+    return { kind: "crit", quote: "近距離會心一擊！", damage: 200, badge: "會心 200" };
+  }
+  if (c["遠"] === 3) {
+    return { kind: "crit", quote: "遠距離會心一擊！", damage: 200, badge: "會心 200" };
+  }
+  if (c["近"] === 2) {
+    return { kind: "atk", quote: "近距離攻擊！", damage: 100, badge: "攻擊 100" };
+  }
+  if (c["遠"] === 2) {
+    return { kind: "atk", quote: "遠距離攻擊！", damage: 100, badge: "攻擊 100" };
+  }
+  return { kind: "miss", quote: "可惡，失手了...", damage: 0, badge: "失手 0" };
+}
+
+function evaluateXbSecondAction(syms, ultName) {
+  const c = countXbSymbols(syms);
+  if (c["防"] === 3) {
+    return { kind: "dodge", quote: "無馱！", incomingMul: 0, counterDamage: 0, badge: "完全閃避" };
+  }
+  if (c["防"] === 2) {
+    return { kind: "guard", quote: "防禦！", incomingMul: 0.5, counterDamage: 0, badge: "傷害減半" };
+  }
+  if (c["近"] === 1 && c["遠"] === 1 && c["X"] === 1) {
+    return { kind: "ult", quote: ultName || "喝，看招！", incomingMul: 1, counterDamage: 450, badge: "絕招反擊 450" };
+  }
+  if (c["近"] === 3) {
+    return { kind: "crit", quote: "近距離會心一擊！", incomingMul: 1, counterDamage: 200, badge: "會心反擊 200" };
+  }
+  if (c["遠"] === 3) {
+    return { kind: "crit", quote: "遠距離會心一擊！", incomingMul: 1, counterDamage: 200, badge: "會心反擊 200" };
+  }
+  if (c["近"] === 2) {
+    return { kind: "counter", quote: "近距離反擊！", incomingMul: 1, counterDamage: 100, badge: "反擊 100" };
+  }
+  if (c["遠"] === 2) {
+    return { kind: "counter", quote: "遠距離反擊！", incomingMul: 1, counterDamage: 100, badge: "反擊 100" };
+  }
+  return { kind: "fail", quote: "糟了...", incomingMul: 1, counterDamage: 0, badge: "無行動" };
+}
+
+function pickXbCpuSlots(hand, isFirstAttacker) {
+  const n = hand.length;
+  let best = [0, 1, 2];
+  let bestScore = -1;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      for (let k = j + 1; k < n; k++) {
+        const syms = [hand[i].sym, hand[j].sym, hand[k].sym];
+        const c = countXbSymbols(syms);
+        let score = Math.random() * 2;
+        if (c["近"] === 1 && c["遠"] === 1 && c["X"] === 1) score = 1000 + Math.random();
+        else if (isFirstAttacker) {
+          if (c["近"] === 3 || c["遠"] === 3) score = 600 + Math.random();
+          else if (c["近"] === 2 || c["遠"] === 2) score = 350 + Math.random();
+          else score = 50 + (c["X"] === 1 && (c["近"] === 1 || c["遠"] === 1) ? 40 : 0) + Math.random() * 10;
+        } else {
+          if (c["防"] === 3) score = 850 + Math.random();
+          else if (c["近"] === 3 || c["遠"] === 3) score = 620 + Math.random();
+          else if (c["防"] === 2) score = 480 + Math.random();
+          else if (c["近"] === 2 || c["遠"] === 2) score = 380 + Math.random();
+          else score = 40 + Math.random() * 10;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = [i, j, k];
+        }
+      }
+    }
+  }
+  return best;
+}
+
+function hasClaimedCrossoverRewardToday() {
+  return player.crossoverLastRewardDate === getTodayDateString();
+}
+
+function findCrossoverFixedChar(id) {
+  return CROSSOVER_ROSTER.find((c) => c.id === id) || CROSSOVER_ROSTER[0];
+}
+
+function getCrossoverEnemyDisplayMeta(enemyId) {
+  if (enemyId === CROSSOVER_RANDOM_ENEMY_ID) return CROSSOVER_RANDOM_ENEMY_META;
+  return findCrossoverFixedChar(enemyId);
+}
+
+function isPlayerFirstInXbRound(round) {
+  return round % 2 === 1;
+}
+
+function prepareXbRoundStart() {
+  xbState.playerSlotIndices = [];
+  xbState.enemySlotIndices = [];
+  xbState.playerHand = xbState.round === 1
+    ? fillXbHand([], 5)
+    : fillXbHand(xbState.playerHand, 5);
+  xbState.enemyHand = xbState.round === 1
+    ? fillXbHand([], 5)
+    : fillXbHand(xbState.enemyHand, 5);
+  xbState.phase = "battle";
+  const playerFirst = isPlayerFirstInXbRound(xbState.round);
+  if (!playerFirst) {
+    xbState.enemySlotIndices = pickXbCpuSlots(xbState.enemyHand, true);
+    xbState.stageActor = {
+      side: "enemy",
+      name: xbState.enemyFighter.name,
+      img: xbState.enemyFighter.img,
+      fallbackImg: xbState.enemyFighter.fallbackImg,
+      quote: "本回合我方先攻！已選好三張牌，輪到你出牌！",
+      badge: `第 ${xbState.round} 回合・敵方先攻`,
+      kind: "info",
+      dmgText: ""
+    };
+  } else {
+    xbState.stageActor = {
+      side: "player",
+      name: xbState.playerFighter.name,
+      img: xbState.playerFighter.img,
+      fallbackImg: xbState.playerFighter.fallbackImg,
+      quote: "輪到你先攻！請從下方 5 張手牌中選出 3 張！",
+      badge: `第 ${xbState.round} 回合・我方先攻`,
+      kind: "info",
+      dmgText: ""
+    };
+  }
+}
+
+async function startCrossoverBattle() {
+  clearXbTimers();
+  xbState.startError = null;
+  xbState.rewardError = null;
+  xbState.rewardSkippedDailyLimit = false;
+  xbState.rewardCard = null;
+  xbState.rewardRec = null;
+  xbState.rewardNote = "";
+  xbState.roundLog = [];
+  xbState.winner = null;
+
+  const pMeta = findCrossoverFixedChar(xbState.selectedPlayerId);
+  xbState.playerFighter = { ...pMeta };
+
+  if (xbState.selectedEnemyId === CROSSOVER_RANDOM_ENEMY_ID) {
+    xbState.phase = "loading_enemy";
+    xbState.enemyIsRandom = true;
+    xbState.enemyRawChar = null;
+    renderCrossoverUI();
+    try {
+      const rawList = await drawRawCharactersFromAniList(1);
+      const rawChar = rawList?.[0];
+      if (!rawChar) throw new Error("暫時無法連線請重新連線");
+      const baseCard = buildBaseCardFromAniList(rawChar);
+      xbState.enemyRawChar = rawChar;
+      xbState.enemyFighter = {
+        id: CROSSOVER_RANDOM_ENEMY_ID,
+        name: baseCard.name,
+        work: baseCard.work || "未知作品",
+        ult: "喝，看招！",
+        atk: 100,
+        hp: 500,
+        img: baseCard.imageUrl || CROSSOVER_RANDOM_ENEMY_META.fallbackImg,
+        fallbackImg: createSvgDataUri("#312e81", "#6d28d9", "#fde68a", (baseCard.name || "敵").slice(0, 4), (baseCard.work || "隨機").slice(0, 6))
+      };
+    } catch (_) {
+      xbState.phase = "select";
+      xbState.startError = "暫時無法連線請重新連線（無法抽取全卡池隨機敵人）。";
+      renderCrossoverUI();
+      if (typeof showBanner === "function") {
+        showBanner({ type: "warn", title: "暫時無法連線請重新連線", text: "無法連線到 AniList 抽取隨機敵人，請稍後再試。" });
+      }
+      return;
+    }
+  } else {
+    const eMeta = findCrossoverFixedChar(xbState.selectedEnemyId);
+    xbState.enemyIsRandom = false;
+    xbState.enemyRawChar = null;
+    xbState.enemyFighter = { ...eMeta };
+  }
+
+  xbState.playerHp = 500;
+  xbState.enemyHp = 500;
+  xbState.round = 1;
+  xbState.playerHand = [];
+  xbState.enemyHand = [];
+  prepareXbRoundStart();
+  if (typeof playGameSfx === "function") playGameSfx("click");
+  renderCrossoverUI();
+}
+
+function toggleXbPlayerCard(handIdx) {
+  if (xbState.phase !== "battle") return;
+  if (handIdx < 0 || handIdx >= xbState.playerHand.length) return;
+  const existingPos = xbState.playerSlotIndices.indexOf(handIdx);
+  if (existingPos !== -1) {
+    xbState.playerSlotIndices.splice(existingPos, 1);
+  } else {
+    if (xbState.playerSlotIndices.length >= 3) return;
+    xbState.playerSlotIndices.push(handIdx);
+  }
+  if (typeof playGameSfx === "function") playGameSfx("click");
+  renderCrossoverUI();
+}
+
+function removeXbPlayerSlot(slotPos) {
+  if (xbState.phase !== "battle") return;
+  if (slotPos < 0 || slotPos >= xbState.playerSlotIndices.length) return;
+  xbState.playerSlotIndices.splice(slotPos, 1);
+  if (typeof playGameSfx === "function") playGameSfx("click");
+  renderCrossoverUI();
+}
+
+async function fetchRandomCharacterFromSeriesMedia(mediaIds) {
+  const ids = Array.isArray(mediaIds) && mediaIds.length > 0 ? mediaIds : [];
+  if (!ids.length) throw new Error("缺少作品編號");
+  const chosenMediaId = ids[Math.floor(Math.random() * ids.length)];
+  const query = `
+    query ($mediaId: Int) {
+      Media(id: $mediaId) {
+        id
+        characters(page: 1, perPage: 25, sort: FAVOURITES_DESC) {
+          nodes {
+            ${CHARACTER_FIELDS_GQL}
+          }
+        }
+      }
+    }
+  `;
+  const json = await fetchAniListWithRetry(query, { mediaId: chosenMediaId });
+  const nodes = (json?.data?.Media?.characters?.nodes || []).filter((c) => {
+    const img = c?.image?.large || c?.image?.medium || "";
+    const name = `${c?.name?.full || ""} ${c?.name?.native || ""}`.toLowerCase();
+    if (!img || img.startsWith("data:image/svg")) return false;
+    if (/(narrator|ナレーター)/i.test(name)) return false;
+    return true;
+  });
+  if (nodes.length === 0) throw new Error("該作品暫時未回傳角色");
+  return nodes[Math.floor(Math.random() * nodes.length)];
+}
+
+async function claimCrossoverWinReward() {
+  if (xbState.winner !== "player" || xbState.rewardCard || xbState.isDrawingReward) return;
+  if (hasClaimedCrossoverRewardToday()) {
+    xbState.rewardSkippedDailyLimit = true;
+    xbState.rewardNote = "今日已領取過跨作品亂鬥獎勵卡（每日限領 1 張，仍可無限遊玩）。";
+    renderCrossoverUI();
+    return;
+  }
+
+  xbState.isDrawingReward = true;
+  xbState.rewardError = null;
+  xbState.rewardSkippedDailyLimit = false;
+  renderCrossoverUI();
+
+  try {
+    let rawChar = null;
+    if (xbState.enemyIsRandom && xbState.enemyRawChar) {
+      rawChar = xbState.enemyRawChar;
+    } else {
+      rawChar = await fetchRandomCharacterFromSeriesMedia(xbState.enemyFighter?.mediaIds || []);
+    }
+    if (!rawChar) throw new Error("暫時無法連線請重新連線");
+
+    const baseCard = buildBaseCardFromAniList(rawChar);
+    const rarity = rollRarity();
+    const card = applyRarityToCard(baseCard, rarity);
+    const rec = recordDrawnCardToCollection(card);
+
+    player.crossoverLastRewardDate = getTodayDateString();
+    xbState.rewardCard = card;
+    xbState.rewardRec = rec;
+    xbState.rewardNote = rec?.dismantled
+      ? `已持有同稀有度卡片，自動分解為 +${rec.materialsGained} 個突破素材！（今日獎勵已領取）`
+      : xbState.enemyIsRandom
+        ? `擊敗隨機敵人，成功收服「${card.name}」（今日獎勵已領取）！`
+        : `擊敗「${xbState.enemyFighter.name}」，獲得《${xbState.enemyFighter.work}》系列隨機卡（今日獎勵已領取）！`;
+    xbState.isDrawingReward = false;
+
+    savePlayerState(player);
+    updateHud();
+    evaluateHonorTitles({ notifyNew: true });
+    renderCrossoverUI();
+    if (typeof playGameSfx === "function") {
+      playGameSfx(rarity === "UR" ? "gacha_ur" : rarity === "SR" ? "gacha_sr" : "reward");
+    }
+    if (typeof openCardRewardModal === "function") {
+      openCardRewardModal(card, {
+        badge: xbState.enemyIsRandom
+          ? "⚔ 跨作品亂鬥・收服隨機敵人"
+          : `⚔ 跨作品亂鬥・${xbState.enemyFighter.work}隨機卡`,
+        title: `獲得「${card.name}（${card.rarity}）」！`,
+        note: xbState.rewardNote
+      });
+    }
+  } catch (_) {
+    xbState.isDrawingReward = false;
+    xbState.rewardError = "暫時無法連線請重新連線";
+    renderCrossoverUI();
+    if (typeof showBanner === "function") {
+      showBanner({
+        type: "warn",
+        title: "暫時無法連線請重新連線",
+        text: "無法連線到 AniList 領取跨作品亂鬥獎勵卡，請點擊按鈕重試（今日領獎資格已保留）。"
+      });
+    }
+  }
+}
+
+function finishCrossoverMatch(winner, meta = {}) {
+  xbState.winner = winner;
+  xbState.phase = "finished";
+  if (winner === "player" && typeof player !== "undefined") {
+    if (!player.honorStats || typeof player.honorStats !== "object") player.honorStats = {};
+    let honorUpdated = false;
+    if (xbState.playerHp === 500 && !player.honorStats.crossoverPerfectDefenseWin) {
+      player.honorStats.crossoverPerfectDefenseWin = true;
+      honorUpdated = true;
+    }
+    if (xbState.round === 1 && meta.playerUsedUlt && !player.honorStats.crossoverOneShotUltWin) {
+      player.honorStats.crossoverOneShotUltWin = true;
+      honorUpdated = true;
+    }
+    if (xbState.playerHp > 0 && xbState.playerHp <= 50 && !player.honorStats.crossoverClutchLowHpWin) {
+      player.honorStats.crossoverClutchLowHpWin = true;
+      honorUpdated = true;
+    }
+    if (honorUpdated && typeof savePlayerState === "function") savePlayerState(player);
+    if (typeof evaluateHonorTitles === "function") evaluateHonorTitles({ notifyNew: true });
+  }
+  renderCrossoverUI();
+  if (winner === "player") {
+    if (typeof playGameSfx === "function") playGameSfx("victory");
+    if (hasClaimedCrossoverRewardToday()) {
+      xbState.rewardSkippedDailyLimit = true;
+      xbState.rewardNote = "今日已領取過跨作品亂鬥獎勵卡（每日限領 1 張，仍可無限遊玩）。";
+      renderCrossoverUI();
+    } else {
+      claimCrossoverWinReward();
+    }
+  } else {
+    if (typeof playGameSfx === "function") playGameSfx("defeat");
+  }
+}
+
+function fightCrossoverRound() {
+  if (xbState.phase !== "battle" || xbState.playerSlotIndices.length !== 3) return;
+  clearXbTimers();
+
+  const playerFirst = isPlayerFirstInXbRound(xbState.round);
+  if (playerFirst) {
+    xbState.enemySlotIndices = pickXbCpuSlots(xbState.enemyHand, false);
+  }
+
+  const pSyms = xbState.playerSlotIndices.map((i) => xbState.playerHand[i].sym);
+  const eSyms = xbState.enemySlotIndices.map((i) => xbState.enemyHand[i].sym);
+
+  const firstSide = playerFirst ? "player" : "enemy";
+  const secondSide = playerFirst ? "enemy" : "player";
+  const firstFighter = playerFirst ? xbState.playerFighter : xbState.enemyFighter;
+  const secondFighter = playerFirst ? xbState.enemyFighter : xbState.playerFighter;
+  const firstSyms = playerFirst ? pSyms : eSyms;
+  const secondSyms = playerFirst ? eSyms : pSyms;
+
+  const firstEval = evaluateXbFirstAction(firstSyms, firstFighter.ult);
+  const secondEval = evaluateXbSecondAction(secondSyms, secondFighter.ult);
+  const finalIncoming = Math.round(firstEval.damage * secondEval.incomingMul);
+
+  xbState.phase = "resolving";
+  xbState.stageActor = {
+    side: firstSide,
+    name: firstFighter.name,
+    img: firstFighter.img,
+    fallbackImg: firstFighter.fallbackImg,
+    quote: firstEval.quote,
+    badge: `${playerFirst ? "我方先攻" : "敵方先攻"}｜${firstSyms.join(" + ")}`,
+    kind: firstEval.kind,
+    dmgText: firstEval.damage > 0 ? `預計傷害 ${firstEval.damage}` : "未造成傷害"
+  };
+  if (typeof playGameSfx === "function") {
+    playGameSfx(firstEval.kind === "ult" ? "gacha_sr" : firstEval.damage > 0 ? "hit" : "click");
+  }
+  renderCrossoverUI();
+
+  const t1 = setTimeout(() => {
+    if (xbState.phase !== "resolving") return;
+
+    // 結算另一方承受傷害（防禦減半 / 無馱歸零）
+    if (secondSide === "enemy") {
+      xbState.enemyHp = Math.max(0, xbState.enemyHp - finalIncoming);
+    } else {
+      xbState.playerHp = Math.max(0, xbState.playerHp - finalIncoming);
+    }
+
+    const secondAlive = secondSide === "enemy" ? xbState.enemyHp > 0 : xbState.playerHp > 0;
+    const dmgTakenNote = secondEval.incomingMul === 0
+      ? "完全閃避！受到 0 傷害"
+      : secondEval.incomingMul === 0.5
+        ? `傷害減半！受到 ${finalIncoming} 傷害`
+        : `受到 ${finalIncoming} 傷害`;
+
+    const willCounter = secondAlive && secondEval.counterDamage > 0;
+    if (willCounter) {
+      if (firstSide === "enemy") {
+        xbState.enemyHp = Math.max(0, xbState.enemyHp - secondEval.counterDamage);
+      } else {
+        xbState.playerHp = Math.max(0, xbState.playerHp - secondEval.counterDamage);
+      }
+    }
+    const firstAlive = firstSide === "enemy" ? xbState.enemyHp > 0 : xbState.playerHp > 0;
+    const firstDisplayQuote = !firstAlive ? "嗚啊啊~~" : firstEval.quote;
+    const secondDisplayQuote = !secondAlive ? "嗚啊啊~~" : secondEval.quote;
+
+    if (!firstAlive) {
+      xbState.stageActor = {
+        side: firstSide,
+        name: firstFighter.name,
+        img: firstFighter.img,
+        fallbackImg: firstFighter.fallbackImg,
+        quote: "嗚啊啊~~",
+        badge: `${firstSide === "player" ? "我方" : "敵方"}｜被反擊擊倒`,
+        kind: "ko",
+        dmgText: `${secondFighter.name} 反擊「${secondEval.quote}」造成 ${secondEval.counterDamage} 傷害（已陣亡）`
+      };
+    } else if (!secondAlive) {
+      xbState.stageActor = {
+        side: secondSide,
+        name: secondFighter.name,
+        img: secondFighter.img,
+        fallbackImg: secondFighter.fallbackImg,
+        quote: "嗚啊啊~~",
+        badge: `${secondSide === "player" ? "我方" : "敵方"}｜戰鬥不能`,
+        kind: "ko",
+        dmgText: `${dmgTakenNote}（已陣亡，無法反擊）`
+      };
+    } else {
+      xbState.stageActor = {
+        side: secondSide,
+        name: secondFighter.name,
+        img: secondFighter.img,
+        fallbackImg: secondFighter.fallbackImg,
+        quote: secondDisplayQuote,
+        badge: `${secondSide === "player" ? "我方後手" : "敵方後手"}｜${secondSyms.join(" + ")}`,
+        kind: secondEval.kind,
+        dmgText: willCounter
+          ? `${dmgTakenNote} ／ 反擊造成 ${secondEval.counterDamage} 傷害`
+          : dmgTakenNote
+      };
+    }
+
+    const roundSummary = `R${xbState.round}（${firstFighter.name}先攻）：${firstFighter.name}[${firstSyms.join("")}]「${firstDisplayQuote}」→ ${secondFighter.name}[${secondSyms.join("")}]「${secondDisplayQuote}」（${secondFighter.name} -${finalIncoming}${willCounter ? `，${firstFighter.name} -${secondEval.counterDamage}` : ""}）`;
+    xbState.roundLog.unshift(roundSummary);
+
+    // 消耗雙方選中的 3 張牌（剩餘 2 張保留到下回合）
+    xbState.playerHand = consumeXbHandByIndices(xbState.playerHand, xbState.playerSlotIndices);
+    xbState.enemyHand = consumeXbHandByIndices(xbState.enemyHand, xbState.enemySlotIndices);
+
+    if (typeof playGameSfx === "function") {
+      playGameSfx(willCounter ? "hit" : secondEval.incomingMul === 0 ? "reward" : "click");
+    }
+
+    if (xbState.enemyHp <= 0) {
+      finishCrossoverMatch("player", { playerUsedUlt: playerFirst && firstEval.kind === "ult" });
+      return;
+    }
+    if (xbState.playerHp <= 0) {
+      finishCrossoverMatch("enemy", {});
+      return;
+    }
+
+    xbState.phase = "round_end";
+    renderCrossoverUI();
+  }, 900);
+  xbState.timerIds.push(t1);
+}
+
+function advanceCrossoverNextRound() {
+  if (xbState.phase !== "round_end") return;
+  xbState.round += 1;
+  prepareXbRoundStart();
+  if (typeof playGameSfx === "function") playGameSfx("click");
+  renderCrossoverUI();
+}
+
+function backToCrossoverSelect() {
+  clearXbTimers();
+  xbState.phase = "select";
+  xbState.startError = null;
+  renderCrossoverUI();
+}
+
+function renderCrossoverCardBadge(sym, extraCls = "") {
+  const m = CROSSOVER_SYMBOL_META[sym] || CROSSOVER_SYMBOL_META["X"];
+  return `
+    <span class="inline-flex flex-col items-center justify-center rounded-xl border-2 font-black leading-none ${m.cls} ${extraCls}">
+      <span class="text-lg sm:text-xl">${sym}</span>
+      <span class="text-[9px] font-bold opacity-80 mt-0.5">${m.sub}</span>
+    </span>
+  `;
+}
+
+function renderCrossoverUI() {
+  const area = document.getElementById("crossoverGameArea");
+  const backBtn = document.getElementById("btnCrossoverBackSelect");
+  if (!area) return;
+
+  if (backBtn) {
+    backBtn.classList.toggle("hidden", xbState.phase === "select" || xbState.phase === "loading_enemy");
+  }
+
+  // ---- 選角畫面 ----
+  if (xbState.phase === "select" || xbState.phase === "loading_enemy") {
+    const pSel = findCrossoverFixedChar(xbState.selectedPlayerId);
+    const eSel = getCrossoverEnemyDisplayMeta(xbState.selectedEnemyId);
+    const isLoading = xbState.phase === "loading_enemy";
+    const dailyClaimed = hasClaimedCrossoverRewardToday();
+
+    const renderPickerCard = (ch, selected, side, disabled) => `
+      <button
+        type="button"
+        data-xb-pick-side="${side}"
+        data-xb-pick-id="${ch.id}"
+        ${disabled ? "disabled" : ""}
+        class="xb-pick-btn text-left rounded-2xl border-2 p-2 flex flex-col items-center gap-1.5 transition cursor-pointer disabled:opacity-50 ${selected ? (side === "player" ? "border-sky-600 bg-sky-50 ring-2 ring-sky-300 shadow-sm" : "border-rose-600 bg-rose-50 ring-2 ring-rose-300 shadow-sm") : "border-stone-200 bg-white hover:border-stone-400"}"
+      >
+        <img
+          src="${escapeHtml(ch.img)}"
+          alt="${escapeHtml(ch.name)}"
+          referrerpolicy="no-referrer"
+          onerror="this.onerror=null;this.src='${escapeHtml(ch.fallbackImg)}';"
+          class="w-full aspect-[3/4] max-h-24 rounded-xl object-cover object-top bg-slate-900 border border-stone-200"
+        />
+        <div class="w-full text-center min-w-0 leading-tight">
+          <div class="text-[10px] font-bold text-stone-500 truncate">${escapeHtml(ch.work)}</div>
+          <div class="text-xs font-black text-stone-900 truncate">${escapeHtml(ch.name)}</div>
+        </div>
+      </button>
+    `;
+
+    area.innerHTML = `
+      ${xbState.startError ? `
+        <div class="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-800">
+          ⚠ ${escapeHtml(xbState.startError)}
+        </div>
+      ` : ""}
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 我方選角 -->
+        <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/40 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-serif-tc font-black text-sm sm:text-base text-sky-950">我方角色（10 選 1）</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white">已選：${escapeHtml(pSel.name)}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            ${CROSSOVER_ROSTER.map((ch) => renderPickerCard(ch, ch.id === xbState.selectedPlayerId, "player", isLoading)).join("")}
+          </div>
+        </div>
+
+        <!-- 敵方選角（含隨機角色） -->
+        <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/40 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-serif-tc font-black text-sm sm:text-base text-rose-950">敵方角色（10 選 1 或隨機）</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">已選：${escapeHtml(eSel.name)}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            ${CROSSOVER_ROSTER.map((ch) => renderPickerCard(ch, ch.id === xbState.selectedEnemyId, "enemy", isLoading)).join("")}
+            ${renderPickerCard(CROSSOVER_RANDOM_ENEMY_META, xbState.selectedEnemyId === CROSSOVER_RANDOM_ENEMY_ID, "enemy", isLoading)}
+          </div>
+        </div>
+      </div>
+
+      <!-- 對決預覽與開始按鈕 -->
+      <div class="rounded-2xl border-2 border-stone-200 bg-white p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img src="${escapeHtml(pSel.img)}" alt="${escapeHtml(pSel.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(pSel.fallbackImg)}';" class="w-12 h-16 rounded-xl object-cover object-top border-2 border-sky-400 bg-slate-900" />
+          <div class="text-xs font-bold leading-snug">
+            <div class="text-sky-800 font-black">${escapeHtml(pSel.name)}（${escapeHtml(pSel.work)}）</div>
+            <div class="text-stone-500">絕招：${escapeHtml(pSel.ult)}</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            id="btnCrossoverStart"
+            ${isLoading ? "disabled" : ""}
+            class="px-7 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-black text-base tracking-wide shadow-md cursor-pointer disabled:opacity-50 transition"
+          >
+            ${isLoading ? "⏳ 正在抽出隨機敵人..." : "⚔ 開始亂鬥！"}
+          </button>
+          <span class="text-[11px] font-bold ${dailyClaimed ? "text-stone-500" : "text-emerald-700"}">
+            ${dailyClaimed ? "今日已領取獎勵卡（仍可無限遊玩）" : eSel.id === CROSSOVER_RANDOM_ENEMY_ID ? "首勝獎勵：收服該隨機敵人卡片" : `首勝獎勵：《${eSel.work}》隨機 1 卡`}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-xs font-bold leading-snug text-right">
+            <div class="text-rose-800 font-black">${escapeHtml(eSel.name)}（${escapeHtml(eSel.work)}）</div>
+            <div class="text-stone-500">絕招：${escapeHtml(eSel.ult)}</div>
+          </div>
+          <img src="${escapeHtml(eSel.img)}" alt="${escapeHtml(eSel.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(eSel.fallbackImg)}';" class="w-12 h-16 rounded-xl object-cover object-top border-2 border-rose-400 bg-slate-900" />
+        </div>
+      </div>
+    `;
+
+    area.querySelectorAll(".xb-pick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const side = btn.dataset.xbPickSide;
+        const id = btn.dataset.xbPickId;
+        if (side === "player") {
+          if (id === CROSSOVER_RANDOM_ENEMY_ID) return;
+          xbState.selectedPlayerId = id;
+        } else {
+          xbState.selectedEnemyId = id;
+        }
+        if (typeof playGameSfx === "function") playGameSfx("click");
+        renderCrossoverUI();
+      });
+    });
+    document.getElementById("btnCrossoverStart")?.addEventListener("click", startCrossoverBattle);
+    return;
+  }
+
+  // ---- 對戰畫面（依附圖配置） ----
+  const p = xbState.playerFighter;
+  const e = xbState.enemyFighter;
+  const playerFirst = isPlayerFirstInXbRound(xbState.round);
+  const actor = xbState.stageActor || {
+    side: "player",
+    name: p.name,
+    img: p.img,
+    fallbackImg: p.fallbackImg,
+    quote: "準備迎戰！",
+    badge: `第 ${xbState.round} 回合`,
+    kind: "info",
+    dmgText: ""
+  };
+  const showEnemySlots = !playerFirst || xbState.phase === "resolving" || xbState.phase === "round_end" || xbState.phase === "finished";
+  const pHpPct = Math.max(0, Math.min(100, (xbState.playerHp / 500) * 100));
+  const eHpPct = Math.max(0, Math.min(100, (xbState.enemyHp / 500) * 100));
+  const actorBorder = actor.kind === "ko"
+    ? "border-red-500 bg-gradient-to-br from-red-50 via-stone-100 to-rose-100"
+    : actor.kind === "ult"
+      ? "border-amber-400 bg-gradient-to-br from-amber-50 via-white to-rose-50 xb-ult-flash"
+      : actor.kind === "dodge"
+        ? "border-emerald-400 bg-emerald-50/70"
+        : actor.side === "enemy"
+          ? "border-rose-300 bg-rose-50/50"
+          : "border-sky-300 bg-sky-50/50";
+
+  const renderThreeSlots = (indices, hand, isPlayerSide) => {
+    return [0, 1, 2].map((slotPos) => {
+      const handIdx = indices[slotPos];
+      const card = handIdx != null ? hand[handIdx] : null;
+      if (card && (isPlayerSide || showEnemySlots)) {
+        const clickable = isPlayerSide && xbState.phase === "battle";
+        return `
+          <button
+            type="button"
+            ${isPlayerSide ? `data-xb-slot-pos="${slotPos}"` : "disabled"}
+            ${clickable ? "" : "disabled"}
+            class="xb-slot-btn h-16 sm:h-20 w-full rounded-xl border-2 flex flex-col items-center justify-center transition ${CROSSOVER_SYMBOL_META[card.sym].cls} ${clickable ? "cursor-pointer hover:opacity-85" : "cursor-default"}"
+          >
+            <span class="text-xl sm:text-2xl font-black leading-none">${card.sym}</span>
+            <span class="text-[9px] font-bold mt-0.5">${clickable ? "點此退回" : CROSSOVER_SYMBOL_META[card.sym].sub}</span>
+          </button>
+        `;
+      }
+      if (!isPlayerSide && !showEnemySlots) {
+        return `<div class="h-16 sm:h-20 w-full rounded-xl border-2 border-dashed border-stone-300 bg-stone-100 flex items-center justify-center text-xs font-black text-stone-400">?</div>`;
+      }
+      return `<div class="h-16 sm:h-20 w-full rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 flex items-center justify-center text-[11px] font-bold text-stone-400">空格 ${slotPos + 1}</div>`;
+    }).join("");
+  };
+
+  let rewardBlockHtml = "";
+  if (xbState.phase === "finished") {
+    const isWin = xbState.winner === "player";
+    rewardBlockHtml = `
+      <div class="rounded-2xl border-2 ${isWin ? "border-emerald-400 bg-emerald-50/70" : "border-stone-300 bg-stone-100"} p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-serif-tc text-base sm:text-lg font-black ${isWin ? "text-emerald-900" : "text-stone-800"}">
+            ${isWin ? `★ 勝利！${escapeHtml(p.name)} 擊敗了 ${escapeHtml(e.name)}！` : `✖ 戰敗！被 ${escapeHtml(e.name)} 擊倒了`}
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-black bg-stone-900 text-amber-200">共 ${xbState.round} 回合</span>
+        </div>
+        ${!isWin ? `<div class="text-xs font-bold text-stone-600">電腦獲勝，本場未獲得卡片獎勵（不消耗今日領獎資格，可再戰！）。</div>` : ""}
+        ${xbState.rewardSkippedDailyLimit ? `<div class="text-xs font-bold text-stone-600">${escapeHtml(xbState.rewardNote)}</div>` : ""}
+        ${xbState.isDrawingReward ? `<div class="text-xs font-bold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl px-3 py-2">⏳ 正在連線 AniList 抽取獎勵卡片...</div>` : ""}
+        ${xbState.rewardError ? `
+          <div class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-rose-800">
+            <span>⚠ ${escapeHtml(xbState.rewardError)}</span>
+            <button type="button" id="btnCrossoverRetryReward" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black cursor-pointer">🔄 重新連線領獎</button>
+          </div>
+        ` : ""}
+        ${xbState.rewardCard ? `
+          <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+            <div role="button" tabindex="0" id="crossoverPreviewTrigger" title="點擊放大檢視卡片" class="inline-flex flex-col items-center gap-1 rounded-2xl border border-stone-200 hover:border-emerald-500 bg-white p-2.5 shadow-sm cursor-pointer transition">
+              <span class="text-[10px] font-black text-emerald-700">✓ 已獲得此卡（點擊放大）</span>
+              <div class="ygo-card-slot pointer-events-none">
+                <div class="ygo-card-scaler scale-grid">${renderCardHtml(xbState.rewardCard)}</div>
+              </div>
+            </div>
+            <div class="text-xs font-bold text-stone-700 space-y-1">
+              <div class="text-sm font-black text-stone-900">${escapeHtml(xbState.rewardCard.name)}（${escapeHtml(xbState.rewardCard.rarity)}）</div>
+              <div>${escapeHtml(xbState.rewardNote)}</div>
+            </div>
+          </div>
+        ` : ""}
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnCrossoverRematch" ${xbState.isDrawingReward ? "disabled" : ""} class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-200 text-xs font-black cursor-pointer disabled:opacity-50">
+            ↻ 原陣容再戰一場
+          </button>
+          <button type="button" id="btnCrossoverChangeChars" ${xbState.isDrawingReward ? "disabled" : ""} class="px-4 py-2 rounded-xl bg-white border border-stone-300 hover:bg-stone-100 text-stone-800 text-xs font-black cursor-pointer disabled:opacity-50">
+            ⇄ 重新選擇角色
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  area.innerHTML = `
+    <div class="space-y-4">
+      <!-- 回合狀態列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-stone-900 text-stone-100 text-xs font-bold">
+        <span>第 ${xbState.round} 回合</span>
+        <span class="px-2.5 py-0.5 rounded-full ${playerFirst ? "bg-sky-500 text-white" : "bg-rose-500 text-white"}">
+          ${playerFirst ? "本回合：我方先攻（請選 3 張牌）" : "本回合：敵方先攻（敵方已出牌，輪到你！）"}
+        </span>
+        <span class="text-amber-300">已選：${xbState.playerSlotIndices.length} / 3 張</span>
+      </div>
+
+      <!-- 第一排：我方角色 ｜ 中央雙格對戰畫面（頭像＋台詞） ｜ 敵方角色 -->
+      <div class="grid grid-cols-1 lg:grid-cols-[150px_1fr_150px] gap-3 items-stretch">
+        <!-- 我方角色 -->
+        <div class="rounded-2xl border-2 border-sky-400 bg-sky-50/60 p-2.5 flex flex-col items-center justify-between gap-1.5 shadow-sm">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-600 text-white">我方角色</span>
+          <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(p.fallbackImg)}';" class="w-24 h-28 rounded-xl object-cover object-top border-2 border-white shadow bg-slate-900" />
+          <div class="text-center leading-tight">
+            <div class="text-[10px] font-bold text-stone-500">${escapeHtml(p.work)}</div>
+            <div class="text-sm font-black text-stone-900">${escapeHtml(p.name)}</div>
+            <div class="text-[10px] font-bold text-sky-800 mt-0.5">ATK ${p.atk}</div>
+          </div>
+        </div>
+
+        <!-- 中央雙格對戰畫面 -->
+        <div class="xb-stage-pop rounded-2xl border-2 ${actorBorder} grid grid-cols-1 sm:grid-cols-2 overflow-hidden shadow-md min-h-[180px]">
+          <div class="flex flex-col items-center justify-center p-3 border-b sm:border-b-0 sm:border-r border-stone-200 bg-white/55">
+            <img src="${escapeHtml(actor.img)}" alt="${escapeHtml(actor.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(actor.fallbackImg)}';" class="w-28 h-32 rounded-2xl object-cover object-top border-2 border-stone-800 shadow-md bg-slate-900" />
+            <span class="mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black ${actor.side === "enemy" ? "bg-rose-700 text-white" : "bg-sky-700 text-white"}">
+              ${escapeHtml(actor.name)}
+            </span>
+          </div>
+          <div class="flex flex-col items-center justify-center p-4 text-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-stone-900 text-amber-200">
+              ${escapeHtml(actor.badge)}
+            </span>
+            <div class="font-serif-tc text-xl sm:text-2xl font-black text-stone-900 leading-snug">
+              「${escapeHtml(actor.quote)}」
+            </div>
+            ${actor.dmgText ? `
+              <div class="text-xs font-black px-3 py-1 rounded-xl ${actor.kind === "ult" ? "bg-amber-300 text-stone-950" : actor.kind === "dodge" ? "bg-emerald-600 text-white" : "bg-stone-800 text-white"}">
+                ${escapeHtml(actor.dmgText)}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+
+        <!-- 敵方角色 -->
+        <div class="rounded-2xl border-2 border-rose-400 bg-rose-50/60 p-2.5 flex flex-col items-center justify-between gap-1.5 shadow-sm">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">${xbState.enemyIsRandom ? "隨機敵方" : "敵方角色"}</span>
+          <img src="${escapeHtml(e.img)}" alt="${escapeHtml(e.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(e.fallbackImg)}';" class="w-24 h-28 rounded-xl object-cover object-top border-2 border-white shadow bg-slate-900" />
+          <div class="text-center leading-tight">
+            <div class="text-[10px] font-bold text-stone-500">${escapeHtml(e.work)}</div>
+            <div class="text-sm font-black text-stone-900">${escapeHtml(e.name)}</div>
+            <div class="text-[10px] font-bold text-rose-800 mt-0.5">ATK ${e.atk}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二排：我方三張放置處 ｜ 敵方三張放置處 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-black text-sky-900">我方自選三張牌放置處</div>
+          <div class="grid grid-cols-3 gap-2">
+            ${renderThreeSlots(xbState.playerSlotIndices, xbState.playerHand, true)}
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-black text-rose-900">敵方自選三張牌放置處</div>
+          <div class="grid grid-cols-3 gap-2">
+            ${renderThreeSlots(xbState.enemySlotIndices, xbState.enemyHand, false)}
+          </div>
+        </div>
+      </div>
+
+      <!-- 第三排：我方 HP 條 ｜ 中央 FIGHT! ｜ 敵方 HP 條 -->
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-black text-sky-900">
+            <span>HP</span>
+            <span>${xbState.playerHp} / 500</span>
+          </div>
+          <div class="h-4 rounded-full bg-stone-200 border border-stone-300 overflow-hidden shadow-inner">
+            <div class="xb-hp-bar h-full rounded-full ${pHpPct > 40 ? "bg-gradient-to-r from-sky-500 to-emerald-500" : "bg-gradient-to-r from-rose-600 to-amber-500"}" style="width:${pHpPct}%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center">
+          ${xbState.phase === "battle" ? `
+            <button
+              type="button"
+              id="btnCrossoverFight"
+              ${xbState.playerSlotIndices.length !== 3 ? "disabled" : ""}
+              class="min-w-[170px] px-7 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-600 hover:brightness-110 active:scale-[0.97] text-stone-950 font-black text-lg tracking-widest shadow-lg border-2 border-stone-900/20 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition"
+            >
+              FIGHT！
+            </button>
+          ` : xbState.phase === "resolving" ? `
+            <div class="min-w-[170px] px-5 py-2.5 rounded-2xl bg-stone-900 text-amber-300 font-black text-sm text-center shadow">
+              ⚔ 結算交鋒中…
+            </div>
+          ` : xbState.phase === "round_end" ? `
+            <button
+              type="button"
+              id="btnCrossoverNextRound"
+              class="min-w-[170px] px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base shadow-lg cursor-pointer transition"
+            >
+              下一回合（R${xbState.round + 1}）→
+            </button>
+          ` : `
+            <div class="min-w-[150px] px-4 py-2 rounded-2xl bg-stone-900 text-amber-200 font-black text-sm text-center">
+              對戰結束
+            </div>
+          `}
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-black text-rose-900">
+            <span>${xbState.enemyHp} / 500</span>
+            <span>HP</span>
+          </div>
+          <div class="h-4 rounded-full bg-stone-200 border border-stone-300 overflow-hidden shadow-inner">
+            <div class="xb-hp-bar h-full rounded-full ml-auto ${eHpPct > 40 ? "bg-gradient-to-l from-rose-500 to-amber-500" : "bg-gradient-to-l from-rose-800 to-rose-500"}" style="width:${eHpPct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      ${rewardBlockHtml}
+
+      <!-- 第四排：我方 5 張手牌 ｜ 敵方 5 張手牌 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div class="space-y-1.5">
+          <div class="text-xs font-black text-stone-700">我方手牌（含前次剩餘的兩張，共 ${xbState.playerHand.length} 張）</div>
+          <div class="grid grid-cols-5 gap-2">
+            ${xbState.playerHand.map((card, idx) => {
+              const selected = xbState.playerSlotIndices.includes(idx);
+              const disabled = xbState.phase !== "battle" || (!selected && xbState.playerSlotIndices.length >= 3);
+              const m = CROSSOVER_SYMBOL_META[card.sym];
+              return `
+                <button
+                  type="button"
+                  data-xb-hand-idx="${idx}"
+                  ${disabled ? "disabled" : ""}
+                  class="xb-hand-btn relative h-20 rounded-xl border-2 flex flex-col items-center justify-center transition ${m.cls} ${selected ? "ring-2 ring-amber-400 opacity-45 scale-[0.95]" : ""} ${disabled ? "cursor-default" : "cursor-pointer active:scale-[0.95]"}"
+                >
+                  ${card.kept ? `<span class="absolute top-1 left-1 text-[8px] font-black px-1 rounded bg-stone-800 text-amber-200">留</span>` : ""}
+                  <span class="text-2xl font-black leading-none">${card.sym}</span>
+                  <span class="text-[9px] font-bold mt-1">${m.sub}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-black text-stone-700">敵方手牌（含前次剩餘的兩張，共 ${xbState.enemyHand.length} 張）</div>
+          <div class="grid grid-cols-5 gap-2">
+            ${xbState.enemyHand.map((card, idx) => {
+              const chosen = showEnemySlots && xbState.enemySlotIndices.includes(idx);
+              const m = CROSSOVER_SYMBOL_META[card.sym];
+              return `
+                <div class="relative h-20 rounded-xl border-2 flex flex-col items-center justify-center ${m.cls} ${chosen ? "ring-2 ring-rose-400 opacity-45 scale-[0.95]" : "opacity-90"}">
+                  ${card.kept ? `<span class="absolute top-1 left-1 text-[8px] font-black px-1 rounded bg-stone-800 text-amber-200">留</span>` : ""}
+                  <span class="text-2xl font-black leading-none">${card.sym}</span>
+                  <span class="text-[9px] font-bold mt-1">${m.sub}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+
+      ${xbState.roundLog.length > 0 ? `
+        <div class="rounded-xl bg-stone-900 text-stone-200 px-3 py-2 text-[11px] space-y-1 font-mono max-h-36 overflow-y-auto">
+          ${xbState.roundLog.map((line) => `<div>• ${escapeHtml(line)}</div>`).join("")}
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  area.querySelectorAll(".xb-hand-btn").forEach((btn) => {
+    btn.addEventListener("click", () => toggleXbPlayerCard(Number(btn.dataset.xbHandIdx)));
+  });
+  area.querySelectorAll(".xb-slot-btn").forEach((btn) => {
+    btn.addEventListener("click", () => removeXbPlayerSlot(Number(btn.dataset.xbSlotPos)));
+  });
+  document.getElementById("btnCrossoverFight")?.addEventListener("click", fightCrossoverRound);
+  document.getElementById("btnCrossoverNextRound")?.addEventListener("click", advanceCrossoverNextRound);
+  document.getElementById("btnCrossoverRetryReward")?.addEventListener("click", claimCrossoverWinReward);
+  document.getElementById("btnCrossoverRematch")?.addEventListener("click", startCrossoverBattle);
+  document.getElementById("btnCrossoverChangeChars")?.addEventListener("click", backToCrossoverSelect);
+  document.getElementById("crossoverPreviewTrigger")?.addEventListener("click", () => {
+    if (xbState.rewardCard && typeof openCardModalWithCard === "function") {
+      openCardModalWithCard(xbState.rewardCard, { mode: "zoom" });
+    }
+  });
+}
+
+function initCrossoverBrawl() {
+  document.getElementById("btnCrossoverBackSelect")?.addEventListener("click", backToCrossoverSelect);
+  renderCrossoverUI();
+}
 
 /* ================= 宅達人小遊戲系統 ================= */
 (function initOtakuMiniGames() {
