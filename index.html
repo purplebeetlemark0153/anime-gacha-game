@@ -2361,12 +2361,12 @@
               補給室
             </h2>
             <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-              切換下方分頁：查看全遊戲限領一次的「領取補給」任務，或前往「素材兌換」將素材換成金幣、升等卡牌與換取團隊武器。
+              切換下方分頁：查看全遊戲限領一次的「領取補給」、使用素材的「素材兌換」，或持兌換券前往「自選兌換」指定想入手的角色！
             </p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             type="button"
             data-supply-main="claims"
@@ -2389,6 +2389,18 @@
               <span id="supplyMainExchangeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 tabular-nums">素材 0 ・ 金幣 0</span>
             </div>
             <p class="text-xs text-stone-600">包含「金幣匯兌所（1 素材 = 10 金幣）」、「卡牌升等區」與「道具與武器庫（5 把團隊武器）」。</p>
+          </button>
+
+          <button
+            type="button"
+            data-supply-main="choice"
+            class="supply-main-btn text-left p-4 rounded-2xl border-2 border-stone-200 hover:border-rose-400 bg-white transition cursor-pointer space-y-1"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-serif-tc font-black text-base text-stone-900">3. 自選兌換</span>
+              <span id="supplyMainChoiceBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 tabular-nums">兌換券 0 張</span>
+            </div>
+            <p class="text-xs text-stone-600">持有「自選卡片兌換券」時可輸入角色名（可搭配作品名）預覽並兌換指定角色卡片。</p>
           </button>
         </div>
       </div>
@@ -2696,6 +2708,145 @@
           <div id="arsenalWeaponGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </div>
+
+      <!-- ==================== 分頁 3：自選兌換 ==================== -->
+      <div id="supplyChoicePanel" class="hidden bg-[#fffdf9] border border-stone-200 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 mb-1">
+              指定角色兌換中心
+            </span>
+            <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-stone-900">
+              自選兌換區
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+              輸入你想取得的角色名稱（可同時輸入作品名讓結果更精準），卡片會先顯示於左側預覽區；<strong>只有按下「確認兌換」按鈕後才會扣除兌換券</strong>，不滿意可隨時重新選擇！
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="choiceHudTicketsBadge" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-900 border border-rose-300 tabular-nums">
+              🎟️ 自選卡片兌換券：<span id="choiceHudTickets">0</span> 張
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 items-start">
+          <!-- 左側：大型卡片預覽區 -->
+          <div class="rounded-3xl border-2 border-stone-200 bg-gradient-to-br from-rose-50/40 via-[#fffdf9] to-amber-50/40 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-stone-700 tracking-wide">卡片預覽區</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">確認無誤再兌換</span>
+            </div>
+
+            <div id="choicePreviewArea" class="min-h-[340px] flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-5 text-center space-y-3">
+              <div class="w-24 h-32 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 flex items-center justify-center text-3xl text-stone-300">
+                ?
+              </div>
+              <div class="space-y-1">
+                <div class="font-bold text-sm text-stone-700">尚未選擇角色</div>
+                <p class="text-xs text-stone-500">請在右側輸入角色名（可搭配作品名）並點擊「搜尋預覽」</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button
+                id="btnChoiceRedeem"
+                type="button"
+                disabled
+                class="flex-1 min-w-[160px] py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:brightness-105 text-white font-black text-sm shadow-sm transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                確認兌換（消耗 1 張券）
+              </button>
+              <button
+                id="btnChoiceReset"
+                type="button"
+                class="py-3 px-4 rounded-2xl bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 font-bold text-sm transition cursor-pointer"
+              >
+                重新選擇
+              </button>
+            </div>
+            <p class="text-[11px] text-stone-500 text-center">
+              按下「確認兌換」後將即時依<strong>一般抽卡稀有度機率</strong>決定 UR / SR / R / N 並產生卡片。
+            </p>
+          </div>
+
+          <!-- 右側：輸入搜尋區與兌換券說明 -->
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-stone-200 bg-white p-5 space-y-4">
+              <div>
+                <h3 class="font-serif-tc font-bold text-base text-stone-900">搜尋指定角色</h3>
+                <p class="text-xs text-stone-500 mt-0.5">支援中文、日文或英文輸入，直接輸入角色名即可（無兌換券也能先搜尋預覽）。</p>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label for="choiceCharNameInput" class="block text-xs font-extrabold text-stone-700 mb-1">
+                    角色名 <span class="text-rose-600">*</span>
+                  </label>
+                  <input
+                    id="choiceCharNameInput"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="例如：孫悟空、芙莉蓮、貓貓、五條悟"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="choiceWorkNameInput" class="block text-xs font-extrabold text-stone-700 mb-1">
+                    作品名 <span class="text-stone-400 font-medium">（選填，搭配輸入更準確）</span>
+                  </label>
+                  <input
+                    id="choiceWorkNameInput"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="例如：七龍珠、葬送的芙莉蓮、藥師少女的獨語"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition"
+                  />
+                </div>
+
+                <button
+                  id="btnChoiceSearch"
+                  type="button"
+                  class="w-full py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm transition cursor-pointer"
+                >
+                  🔍 搜尋預覽角色
+                </button>
+              </div>
+
+              <div id="choiceFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-bold leading-relaxed"></div>
+
+              <div id="choiceCandidatesWrap" class="hidden space-y-2 pt-1 border-t border-stone-100">
+                <div class="text-[11px] font-bold text-stone-500">其他相符角色（點擊可切換預覽）：</div>
+                <div id="choiceCandidatesGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/80 via-white to-rose-50/50 p-4 sm:p-5 space-y-2.5">
+              <div class="font-serif-tc font-bold text-sm text-stone-900 flex items-center gap-1.5">
+                <span>🎟️ 自選卡片兌換券取得方式</span>
+              </div>
+              <ul class="text-xs text-stone-700 space-y-1.5 leading-relaxed">
+                <li class="flex items-start gap-2">
+                  <span class="shrink-0">🎯</span>
+                  <span><strong>活動或達成條件兌換</strong>：後續版本將陸續開放指定任務或活動獎勵發放兌換券。</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="shrink-0">🎁</span>
+                  <span>
+                    <strong>特定節日自動贈送</strong>：登入即自動發送（之後將陸續增加其他日子）：
+                    <span class="mt-1.5 flex flex-wrap gap-1.5">
+                      <span class="px-2 py-0.5 rounded-lg bg-white border border-rose-200 text-rose-800 font-bold text-[11px]">🎄 聖誕節（12/25）×1</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-white border border-amber-200 text-amber-900 font-bold text-[11px]">🎆 元旦（1/1）×1</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-purple-900 font-bold text-[11px]">🎂 遊戲製作者生日（3/18）×1</span>
+                    </span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 6: HONOR (榮譽榜) ==================== -->
@@ -2705,7 +2856,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800 mb-1">
-              成就與稱號殿堂・全 80 項
+              成就與稱號殿堂・全 74 項
             </span>
             <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-stone-900">
               榮譽榜
@@ -3575,6 +3726,8 @@ async function fetchCellPortraitImage() {
       return {
         coins: 0,
         materials: 0,
+        choiceCardTickets: 0,
+        claimedHolidayTicketKeys: [],
         isFirstLoginDone: false,
         lastLoginDate: null,
         totalPulls: 0,
@@ -3688,6 +3841,10 @@ async function fetchCellPortraitImage() {
             ...createDefaultState(),
             ...parsed,
             materials: Number.isFinite(Number(parsed.materials)) ? Number(parsed.materials) : 0,
+            choiceCardTickets: Number.isFinite(Number(parsed.choiceCardTickets)) ? Math.max(0, Math.floor(Number(parsed.choiceCardTickets))) : 0,
+            claimedHolidayTicketKeys: Array.isArray(parsed.claimedHolidayTicketKeys)
+              ? Array.from(new Set(parsed.claimedHolidayTicketKeys.filter((k) => typeof k === "string")))
+              : [],
             unlockedTitles: Array.isArray(parsed.unlockedTitles) ? parsed.unlockedTitles : [],
             claimedHonorRewards: Array.isArray(parsed.claimedHonorRewards) ? parsed.claimedHonorRewards : [],
             equippedTitle: typeof parsed.equippedTitle === "string" ? parsed.equippedTitle : null,
@@ -3742,6 +3899,37 @@ async function fetchCellPortraitImage() {
           title: "每日登入獎勵！",
           text: `歡迎回來（${today}），今日登入贈送 +20 金幣。`
         };
+      }
+
+      // 特定節日自動贈送「自選卡片兌換券」（之後要新增其他節日只需在此陣列加上一列）
+      const HOLIDAY_CHOICE_TICKET_DATES = [
+        { mmdd: "12-25", name: "聖誕節", emoji: "🎄", amount: 1 },
+        { mmdd: "01-01", name: "元旦", emoji: "🎆", amount: 1 },
+        { mmdd: "03-18", name: "遊戲製作者生日", emoji: "🎂", amount: 1 }
+      ];
+      const todayMmDd = today.slice(5);
+      const grantedHolidayMsgs = [];
+      HOLIDAY_CHOICE_TICKET_DATES.forEach((h) => {
+        if (h.mmdd !== todayMmDd) return;
+        const key = `${today}:${h.name}`;
+        if (!state.claimedHolidayTicketKeys.includes(key)) {
+          const amt = Math.max(1, Math.floor(Number(h.amount) || 1));
+          state.choiceCardTickets = (Number(state.choiceCardTickets) || 0) + amt;
+          state.claimedHolidayTicketKeys.push(key);
+          grantedHolidayMsgs.push(`${h.emoji} 今日為「${h.name}」，特別贈送「自選卡片兌換券 ×${amt}」（可至補給室 → 自選兌換使用）！`);
+        }
+      });
+      if (grantedHolidayMsgs.length > 0) {
+        const msgBlock = grantedHolidayMsgs.join("\n");
+        if (loginNotice) {
+          loginNotice.text = `${loginNotice.text}\n${msgBlock}`;
+        } else {
+          loginNotice = {
+            type: "holiday",
+            title: "🎁 節日特別贈禮！",
+            text: msgBlock
+          };
+        }
       }
 
       savePlayerState(state);
@@ -7806,7 +7994,7 @@ async function fetchCellPortraitImage() {
       const titles = Array.isArray(player.unlockedTitles) ? player.unlockedTitles : [];
 
       if (titles.length === 0) {
-        countHint.textContent = "已解鎖 0 / 80 個稱號";
+        countHint.textContent = "已解鎖 0 / 74 個稱號";
         titlesContainer.innerHTML = `<span class="text-xs text-stone-400 italic">尚未解鎖任何稱號 — 達成榮譽榜條件後將自動展示於此</span>`;
       } else {
         const eq = player.equippedTitle;
@@ -7975,12 +8163,15 @@ async function fetchCellPortraitImage() {
       if (notice) {
         rewardBox.classList.remove("hidden");
         const isFirst = notice.type === "first";
+        const isHoliday = notice.type === "holiday";
         rewardBox.className = isFirst
           ? "rounded-2xl px-4 py-3 bg-purple-50 border border-purple-300 text-purple-950"
-          : "rounded-2xl px-4 py-3 bg-amber-50 border border-amber-300 text-amber-950";
+          : isHoliday
+            ? "rounded-2xl px-4 py-3 bg-rose-50 border border-rose-300 text-rose-950"
+            : "rounded-2xl px-4 py-3 bg-amber-50 border border-amber-300 text-amber-950";
         rewardBox.innerHTML = `
           <div class="font-extrabold text-sm">${escapeHtml(notice.title)}</div>
-          <div class="text-xs mt-0.5 leading-relaxed">${escapeHtml(notice.text)}</div>
+          <div class="text-xs mt-0.5 leading-relaxed whitespace-pre-line">${escapeHtml(notice.text)}</div>
         `;
       } else {
         rewardBox.classList.add("hidden");
@@ -8632,7 +8823,7 @@ async function fetchCellPortraitImage() {
     const UPGRADE_COIN_COST = 5;
 
     function switchSupplyMainTab(tab) {
-      supplyMainTab = tab === "exchange" ? "exchange" : "claims";
+      supplyMainTab = ["claims", "exchange", "choice"].includes(tab) ? tab : "claims";
       document.querySelectorAll(".supply-main-btn").forEach((btn) => {
         const key = btn.dataset.supplyMain;
         const active = key === supplyMainTab;
@@ -8640,16 +8831,22 @@ async function fetchCellPortraitImage() {
         btn.classList.toggle("bg-amber-50/70", active && key === "claims");
         btn.classList.toggle("border-indigo-500", active && key === "exchange");
         btn.classList.toggle("bg-indigo-50/70", active && key === "exchange");
+        btn.classList.toggle("border-rose-500", active && key === "choice");
+        btn.classList.toggle("bg-rose-50/70", active && key === "choice");
         btn.classList.toggle("border-stone-200", !active);
         btn.classList.toggle("bg-white", !active);
       });
 
       document.getElementById("supplyClaimsPanel")?.classList.toggle("hidden", supplyMainTab !== "claims");
       document.getElementById("materialExchangeSection")?.classList.toggle("hidden", supplyMainTab !== "exchange");
+      document.getElementById("supplyChoicePanel")?.classList.toggle("hidden", supplyMainTab !== "choice");
 
       if (supplyMainTab === "exchange") {
         if (typeof renderMaterialExchangeUI === "function") renderMaterialExchangeUI();
         switchSupplySubTab(supplySubTab);
+      }
+      if (supplyMainTab === "choice" && typeof renderChoiceExchangeUI === "function") {
+        renderChoiceExchangeUI();
       }
     }
 
@@ -8989,6 +9186,730 @@ async function fetchCellPortraitImage() {
       updateCoinExchangePreview();
       renderUpgradeCardArea();
       renderArsenalUI();
+      if (typeof updateChoiceTicketBadges === "function") updateChoiceTicketBadges();
+    }
+
+    /* ================= 補給室 3：自選兌換（中文自動檢索 + 預覽確認後扣券） ================= */
+    const choiceExchangeState = {
+      isSearching: false,
+      isRedeeming: false,
+      candidates: [],
+      selectedChar: null,
+      feedback: null // { type: "info"|"success"|"warn"|"error", text }
+    };
+
+    const CHOICE_WORK_ALIAS_EXT = [
+      ["藥師少女的獨語", "藥屋少女的呢喃", "薬屋のひとりごと", "Kusuriya no Hitorigoto", "The Apothecary Diaries"],
+      ["葬送的芙莉蓮", "葬送のフリーレン", "Frieren", "Frieren: Beyond Journey's End"],
+      ["咒術迴戰", "呪術廻戦", "Jujutsu Kaisen"],
+      ["鬼滅之刃", "鬼滅の刃", "Demon Slayer", "Kimetsu no Yaiba"],
+      ["七龍珠", "龍珠", "ドラゴンボール", "Dragon Ball"],
+      ["火影忍者", "ナルト", "Naruto"],
+      ["海賊王", "航海王", "ワンピース", "One Piece"],
+      ["死神", "ブリーチ", "Bleach"],
+      ["一拳超人", "ワンパンマン", "One Punch Man"],
+      ["獵人", "ハンター×ハンター", "Hunter x Hunter"],
+      ["幽遊白書", "Yu Yu Hakusho"],
+      ["神劍闖江湖", "浪客劍心", "るろうに剣心", "Rurouni Kenshin"],
+      ["閃靈二人組", "GetBackers", "ゲットバッカーズ"],
+      ["進擊的巨人", "進撃の巨人", "Attack on Titan", "Shingeki no Kyojin"],
+      ["鋼之鍊金術師", "鋼の錬金術師", "Fullmetal Alchemist"],
+      ["名偵探柯南", "名探偵コナン", "Detective Conan", "Case Closed"],
+      ["間諜家家酒", "間諜過家家", "SPY×FAMILY", "SPY x FAMILY"],
+      ["我推的孩子", "推しの子", "Oshi no Ko"],
+      ["孤獨搖滾", "ぼっち・ざ・ろっく", "Bocchi the Rock"],
+      ["鏈鋸人", "チェンソーマン", "Chainsaw Man"],
+      ["排球少年", "ハイキュー", "Haikyuu"],
+      ["灌籃高手", "スラムダンク", "Slam Dunk"],
+      ["藍色監獄", "藍鎖", "ブルーロック", "Blue Lock"],
+      ["足球小將翼", "足球小將", "キャプテン翼", "Captain Tsubasa"],
+      ["閃電十一人", "イナズマイレブン", "Inazuma Eleven"],
+      ["青之蘆葦", "アオアシ", "Aoashi"],
+      ["我的英雄學院", "僕のヒーローアカデミア", "My Hero Academia"],
+      ["銀魂", "Gintama"],
+      ["刀劍神域", "ソードアート・オンライン", "Sword Art Online"],
+      ["從零開始", "re:從零開始的異世界生活", "Re:Zero"],
+      ["美少女戰士", "セーラームーン", "Sailor Moon"],
+      ["庫洛魔法使", "カードキャプターさくら", "Cardcaptor Sakura"],
+      ["遊戲王", "遊☆戯☆王", "Yu-Gi-Oh"],
+      ["寶可夢", "神奇寶貝", "ポケモン", "Pokemon"],
+      ["犬夜叉", "Inuyasha"],
+      ["死亡筆記本", "デスノート", "Death Note"],
+      ["反叛的魯路修", "コードギアス", "Code Geass"],
+      ["命運石之門", "シュタインズ・ゲート", "Steins;Gate"],
+      ["新世紀福音戰士", "エヴァンゲリオン", "Evangelion"],
+      ["紫羅蘭永恆花園", "ヴァイオレット・エヴァーガーデン", "Violet Evergarden"],
+      ["JOJO的奇妙冒險", "ジョジョの奇妙な冒険", "JoJo's Bizarre Adventure"],
+      ["文豪野犬", "文豪ストレイドッグス", "Bungou Stray Dogs"],
+      ["東京復仇者", "東京リベンジャーズ", "Tokyo Revengers"],
+      ["妖精的尾巴", "魔導少年", "Fairy Tail"],
+      ["七大罪", "Seven Deadly Sins"],
+      ["家庭教師", "Hitman Reborn", "家庭教師ヒットマンREBORN"],
+      ["棋靈王", "ヒカルの碁", "Hikaru no Go"],
+      ["黑子的籃球", "黒子のバスケ", "Kuroko no Basket"],
+      ["網球王子", "テニスの王子様", "Prince of Tennis"],
+      ["頭文字D", "Initial D"],
+      ["第一神拳", "はじめの一歩", "Hajime no Ippo"],
+      ["夏目友人帳", "Natsume Yuujinchou"],
+      ["冰菓", "Hyouka"],
+      ["狼與辛香料", "Spice and Wolf"],
+      ["無職轉生", "Mushoku Tensei"],
+      ["轉生史萊姆", "關於我轉生變成史萊姆這檔事", "Tensei shitara Slime Datta Ken"],
+      ["為美好的世界獻上祝福", "この素晴らしい世界に祝福を", "Konosuba"],
+      ["魔法少女小圓", "まどか☆マギカ", "Madoka Magica"],
+      ["涼宮春日的憂鬱", "Haruhi Suzumiya"],
+      ["你的名字", "君の名は", "Your Name"],
+      ["輝夜姬想讓人告白", "かぐや様は告らせたい", "Kaguya-sama"],
+      ["堀與宮村", "Horimiya"],
+      ["膽大黨", "ダンダダン", "Dandadan"],
+      ["迷宮飯", "ダンジョン飯", "Delicious in Dungeon"],
+      ["怪獸8號", "怪獣8号", "Kaiju No. 8"],
+      ["我獨自升級", "Solo Leveling"],
+      ["坂本日常", "Sakamoto Days"],
+      ["青春之箱", "藍色箱子", "アオのハコ", "Blue Box"],
+      ["金田一少年之事件簿", "金田一", "Kindaichi"],
+      ["靈能百分百", "モブサイコ100", "Mob Psycho 100"],
+      ["齊木楠雄的災難", "Saiki K"],
+      ["暗殺教室", "Assassination Classroom"],
+      ["來自深淵", "Made in Abyss"],
+      ["約定的夢幻島", "The Promised Neverland"],
+      ["亂馬", "らんま1/2", "Ranma"],
+      ["怪盜基德", "神偷怪盜", "Magic Kaito", "まじっく快斗"]
+    ];
+
+    const CHOICE_CHAR_ALIAS_EXT = [
+      ["貓貓", "猫猫", "Maomao"],
+      ["壬氏", "Jinshi"],
+      ["芙莉蓮", "フリーレン", "Frieren"],
+      ["費倫", "菲倫", "フェルン", "Fern"],
+      ["修塔爾克", "シュタルク", "Stark"],
+      ["孫悟空", "卡卡羅特", "悟空", "孫悟空", "Son Goku", "Goku"],
+      ["達爾", "貝吉塔", "ベジータ", "Vegeta"],
+      ["孫悟飯", "悟飯", "Son Gohan", "Gohan"],
+      ["特南克斯", "トランクス", "Trunks"],
+      ["比克", "ピッコロ", "Piccolo"],
+      ["漩渦鳴人", "鳴人", "うずまきナルト", "Naruto Uzumaki"],
+      ["宇智波佐助", "佐助", "うちはサスケ", "Sasuke Uchiha"],
+      ["春野櫻", "小櫻", "春野サクラ", "Sakura Haruno"],
+      ["旗木卡卡西", "卡卡西", "はたけカカシ", "Kakashi Hatake"],
+      ["宇智波鼬", "鼬", "うちはイタチ", "Itachi Uchiha"],
+      ["黑崎一護", "一護", "黒崎一護", "Ichigo Kurosaki"],
+      ["五條悟", "五条悟", "Satoru Gojo", "Gojo Satoru"],
+      ["虎杖悠仁", "Yuji Itadori"],
+      ["伏黑惠", "伏黒恵", "Megumi Fushiguro"],
+      ["宿儺", "兩面宿儺", "Sukuna", "Ryomen Sukuna"],
+      ["夏油傑", "Suguru Geto"],
+      ["浦飯幽助", "幽助", "浦飯幽助", "Yusuke Urameshi"],
+      ["藏馬", "蔵馬", "Kurama"],
+      ["飛影", "Hiei"],
+      ["緋村劍心", "劍心", "緋村剣心", "Kenshin Himura"],
+      ["美堂蠻", "美堂蛮", "Ban Mido"],
+      ["崎玉", "埼玉", "サイタマ", "Saitama"],
+      ["傑諾斯", "ジェノス", "Genos"],
+      ["竈門炭治郎", "炭治郎", "灶門炭治郎", "Tanjiro Kamado"],
+      ["竈門禰豆子", "禰豆子", "Nezuko Kamado"],
+      ["我妻善逸", "善逸", "Zenitsu Agatsuma"],
+      ["嘴平伊之助", "伊之助", "Inosuke Hashibira"],
+      ["煉獄杏壽郎", "Kyojuro Rengoku"],
+      ["富岡義勇", "Giyu Tomioka"],
+      ["魯夫", "路飛", "モンキー・D・ルフィ", "Monkey D. Luffy", "Luffy"],
+      ["索隆", "ロロノア・ゾロ", "Roronoa Zoro", "Zoro"],
+      ["香吉士", "サンジ", "Sanji"],
+      ["娜美", "ナミ", "Nami"],
+      ["喬巴", "チョッパー", "Chopper"],
+      ["小傑", "ゴン", "Gon Freecss"],
+      ["奇犽", "キルア", "Killua Zoldyck"],
+      ["酷拉皮卡", "クラピカ", "Kurapika"],
+      ["西索", "ヒソカ", "Hisoka"],
+      ["艾連", "艾倫", "エレン・イェーガー", "Eren Yeager"],
+      ["米卡莎", "三笠", "ミカサ", "Mikasa Ackerman"],
+      ["利威爾", "兵長", "リヴァイ", "Levi"],
+      ["安妮亞", "阿妮亞", "アーニャ", "Anya Forger"],
+      ["約兒", "ヨル", "Yor Forger"],
+      ["洛伊德", "黃昏", "ロイド", "Loid Forger"],
+      ["星野愛", "星野アイ", "Ai Hoshino"],
+      ["後藤一里", "波奇", "小孤獨", "Hitori Gotoh"],
+      ["雷姆", "蕾姆", "レム", "Rem"],
+      ["拉姆", "ラム", "Ram"],
+      ["愛蜜莉雅", "エミリア", "Emilia"],
+      ["亞絲娜", "結城明日奈", "アスナ", "Asuna"],
+      ["桐人", "桐谷和人", "キリト", "Kirito"],
+      ["愛德華", "エドワード・エルリック", "Edward Elric"],
+      ["阿爾馮斯", "Alphonse Elric"],
+      ["江戶川柯南", "柯南", "江戸川コナン", "Conan Edogawa"],
+      ["工藤新一", "新一", "Shinichi Kudo"],
+      ["怪盜基德", "黑羽快斗", "Kaito Kuroba"],
+      ["灰原哀", "宮野志保", "Ai Haibara"],
+      ["大空翼", "Tsubasa Ozora"],
+      ["若林源三", "Genzo Wakabayashi"],
+      ["潔世一", "Yoichi Isagi"],
+      ["圓堂守", "円堂守", "Mamoru Endou"],
+      ["坂田銀時", "銀時", "Gintoki Sakata"],
+      ["夜神月", "Light Yagami"],
+      ["魯路修", "Lelouch Lamperouge"],
+      ["薇爾莉特", "紫羅蘭", "Violet Evergarden"],
+      ["櫻木花道", "Hanamichi Sakuragi"],
+      ["流川楓", "Kaede Rukawa"],
+      ["日向翔陽", "Shoyo Hinata"],
+      ["影山飛雄", "Tobio Kageyama"],
+      ["利姆路", "Rimuru Tempest"],
+      ["惠惠", "めぐみん", "Megumin"],
+      ["淀治", "電次", "デンジ", "Denji"],
+      ["瑪奇瑪", "マキマ", "Makima"],
+      ["綠谷出久", "Izuku Midoriya"],
+      ["爆豪勝己", "Katsuki Bakugo"],
+      ["轟焦凍", "Shoto Todoroki"],
+      ["金木研", "Ken Kaneki"],
+      ["夏目貴志", "Takashi Natsume"],
+      ["武藤遊戲", "Yugi Mutou"],
+      ["海馬瀨人", "Seto Kaiba"],
+      ["木之本櫻", "Sakura Kinomoto"]
+    ];
+
+    function grantChoiceCardTickets(amount = 1, reason = "") {
+      const add = Math.max(0, Math.floor(Number(amount) || 0));
+      if (add <= 0 || typeof player === "undefined") return 0;
+      player.choiceCardTickets = (Number(player.choiceCardTickets) || 0) + add;
+      if (typeof savePlayerState === "function") savePlayerState(player);
+      updateChoiceTicketBadges();
+      if (typeof showBanner === "function" && reason) {
+        showBanner({
+          type: "reward",
+          title: "獲得自選卡片兌換券！",
+          text: `${reason}，獲得自選卡片兌換券 ×${add}（可至補給室 → 自選兌換使用）。`
+        });
+      }
+      return player.choiceCardTickets;
+    }
+    window.grantChoiceCardTickets = grantChoiceCardTickets;
+
+    function updateChoiceTicketBadges() {
+      const count = Math.max(0, Math.floor(Number(player?.choiceCardTickets) || 0));
+      const hudNum = document.getElementById("choiceHudTickets");
+      if (hudNum) hudNum.textContent = String(count);
+      const tabBadge = document.getElementById("supplyMainChoiceBadge");
+      if (tabBadge) {
+        tabBadge.textContent = `兌換券 ${count} 張`;
+        if (count > 0) {
+          tabBadge.className = "text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white tabular-nums";
+        } else {
+          tabBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 tabular-nums";
+        }
+      }
+    }
+
+    function normalizeChoiceText(s) {
+      return String(s || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s・･·\-_:：！!？?×x'"`「」『』()（）【】[\].,，。、]+/g, "");
+    }
+
+    function hasCjkChars(s) {
+      return /[\u3400-\u9fff\uf900-\ufaff]/.test(String(s || ""));
+    }
+
+    function collectChoiceAliasMatches(raw, aliasGroups, honorMap) {
+      const norm = normalizeChoiceText(raw);
+      if (!norm) return [];
+      const found = [];
+      const push = (v) => {
+        const t = String(v || "").trim();
+        if (t && !found.some((x) => x.toLowerCase() === t.toLowerCase())) found.push(t);
+      };
+      const scanList = (list) => {
+        if (!Array.isArray(list)) return;
+        const hit = list.some((a) => {
+          const an = normalizeChoiceText(a);
+          return an && (an === norm || (norm.length >= 2 && an.length >= 2 && (an.includes(norm) || norm.includes(an))));
+        });
+        if (hit) {
+          list.forEach(push);
+        }
+      };
+      aliasGroups.forEach(scanList);
+      if (honorMap && typeof honorMap === "object") {
+        Object.values(honorMap).forEach(scanList);
+      }
+      return found;
+    }
+
+    async function silentTranslateChoiceTerm(text, targetLang) {
+      const clean = String(text || "").trim();
+      if (!clean || !hasCjkChars(clean)) return null;
+      try {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=zh-TW|${targetLang}`;
+        const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const translated = String(data?.responseData?.translatedText || "").trim();
+        if (!translated || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(translated)) return null;
+        if (normalizeChoiceText(translated) === normalizeChoiceText(clean)) return null;
+        return translated;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function pickBestMediaTitle(charNode, preferredWorkNorms) {
+      const nodes = Array.isArray(charNode?.media?.nodes) ? charNode.media.nodes : [];
+      if (nodes.length === 0) return "";
+      if (Array.isArray(preferredWorkNorms) && preferredWorkNorms.length > 0) {
+        const matched = nodes.find((m) => {
+          const cands = [m?.title?.native, m?.title?.romaji, m?.title?.english, ...(Array.isArray(m?.synonyms) ? m.synonyms : [])];
+          return cands.some((c) => {
+            const cn = normalizeChoiceText(c);
+            return cn && preferredWorkNorms.some((wn) => wn && (cn.includes(wn) || wn.includes(cn)));
+          });
+        });
+        if (matched) {
+          return matched.title?.native || matched.title?.english || matched.title?.romaji || "";
+        }
+      }
+      const first = nodes[0];
+      return first?.title?.native || first?.title?.english || first?.title?.romaji || "";
+    }
+
+    function scoreChoiceCandidate(charNode, charNorms, workNorms) {
+      let score = 0;
+      const names = [
+        charNode?.name?.full,
+        charNode?.name?.native,
+        ...(Array.isArray(charNode?.name?.alternative) ? charNode.name.alternative : [])
+      ].map(normalizeChoiceText).filter(Boolean);
+
+      for (const cn of charNorms) {
+        if (!cn) continue;
+        if (names.some((n) => n === cn)) {
+          score += 120;
+        } else if (names.some((n) => n.includes(cn) || (cn.length >= 2 && cn.includes(n)))) {
+          score += 65;
+        }
+      }
+
+      if (workNorms.length > 0) {
+        const mediaNodes = Array.isArray(charNode?.media?.nodes) ? charNode.media.nodes : [];
+        let workMatched = false;
+        for (const m of mediaNodes) {
+          const titles = [
+            m?.title?.romaji,
+            m?.title?.english,
+            m?.title?.native,
+            ...(Array.isArray(m?.synonyms) ? m.synonyms : [])
+          ].map(normalizeChoiceText).filter(Boolean);
+          for (const wn of workNorms) {
+            if (!wn) continue;
+            if (titles.some((t) => t === wn)) {
+              score += 180;
+              workMatched = true;
+              break;
+            }
+            if (titles.some((t) => t.includes(wn) || (wn.length >= 2 && wn.includes(t)))) {
+              score += 110;
+              workMatched = true;
+              break;
+            }
+          }
+          if (workMatched) break;
+        }
+      }
+
+      score += Math.min(40, Math.log10((Number(charNode?.favourites) || 0) + 1) * 9);
+      return score;
+    }
+
+    async function runChoiceAniListCharacterSearch(searchTerm) {
+      const query = `
+        query ($search: String) {
+          Page(page: 1, perPage: 10) {
+            characters(search: $search, sort: [SEARCH_MATCH, FAVOURITES_DESC]) {
+              id
+              name { full native alternative }
+              image { large medium }
+              favourites
+              media(page: 1, perPage: 10, sort: [POPULARITY_DESC]) {
+                nodes {
+                  id
+                  title { romaji english native }
+                  synonyms
+                }
+              }
+            }
+          }
+        }
+      `;
+      const json = await fetchAniListWithRetry(query, { search: searchTerm }, 1);
+      return json?.data?.Page?.characters || [];
+    }
+
+    async function runChoiceAniListMediaCharacters(workSearchTerm) {
+      const query = `
+        query ($search: String) {
+          Media(search: $search, sort: [SEARCH_MATCH, POPULARITY_DESC]) {
+            id
+            title { romaji english native }
+            synonyms
+            characters(page: 1, perPage: 25, sort: [FAVOURITES_DESC]) {
+              nodes {
+                id
+                name { full native alternative }
+                image { large medium }
+                favourites
+              }
+            }
+          }
+        }
+      `;
+      const json = await fetchAniListWithRetry(query, { search: workSearchTerm }, 1);
+      const media = json?.data?.Media;
+      if (!media) return [];
+      const nodes = Array.isArray(media?.characters?.nodes) ? media.characters.nodes : [];
+      return nodes.map((ch) => ({
+        ...ch,
+        media: {
+          nodes: [{ id: media.id, title: media.title, synonyms: media.synonyms }]
+        }
+      }));
+    }
+
+    async function searchChoiceCharacterPreview() {
+      const charInput = String(document.getElementById("choiceCharNameInput")?.value || "").trim();
+      const workInput = String(document.getElementById("choiceWorkNameInput")?.value || "").trim();
+      if (!charInput) {
+        choiceExchangeState.feedback = { type: "warn", text: "請先輸入想搜尋的角色名稱！" };
+        renderChoiceExchangeUI();
+        return;
+      }
+      if (choiceExchangeState.isSearching || choiceExchangeState.isRedeeming) return;
+
+      choiceExchangeState.isSearching = true;
+      choiceExchangeState.feedback = { type: "info", text: "正在搜尋相符的角色卡片，請稍候……" };
+      renderChoiceExchangeUI();
+
+      try {
+        // 1. 靜默展開別名與自動翻譯（不向玩家顯示轉換過程）
+        const charAliases = collectChoiceAliasMatches(
+          charInput,
+          CHOICE_CHAR_ALIAS_EXT,
+          typeof HONOR_CHARACTER_ALIASES !== "undefined" ? HONOR_CHARACTER_ALIASES : null
+        );
+        const workAliases = workInput
+          ? collectChoiceAliasMatches(
+              workInput,
+              CHOICE_WORK_ALIAS_EXT,
+              typeof HONOR_SERIES_ALIASES !== "undefined" ? HONOR_SERIES_ALIASES : null
+            )
+          : [];
+
+        const needCharTr = hasCjkChars(charInput) && charAliases.length === 0;
+        const needWorkTr = Boolean(workInput) && hasCjkChars(workInput) && workAliases.length === 0;
+
+        const [charEn, charJa, workEn, workJa] = await Promise.all([
+          needCharTr ? silentTranslateChoiceTerm(charInput, "en") : Promise.resolve(null),
+          needCharTr ? silentTranslateChoiceTerm(charInput, "ja") : Promise.resolve(null),
+          needWorkTr ? silentTranslateChoiceTerm(workInput, "en") : Promise.resolve(null),
+          needWorkTr ? silentTranslateChoiceTerm(workInput, "ja") : Promise.resolve(null)
+        ]);
+
+        const charQueries = [];
+        const addCharQ = (v) => {
+          const t = String(v || "").trim();
+          if (t && !charQueries.some((x) => x.toLowerCase() === t.toLowerCase())) charQueries.push(t);
+        };
+        // 優先使用英文 / 羅馬字與日文別名，提高 AniList 命中率
+        charAliases.filter((a) => !hasCjkChars(a)).forEach(addCharQ);
+        if (charEn) addCharQ(charEn);
+        charAliases.filter((a) => hasCjkChars(a)).forEach(addCharQ);
+        if (charJa) addCharQ(charJa);
+        addCharQ(charInput);
+        const finalCharQueries = charQueries.slice(0, 3);
+
+        const workTerms = [];
+        const addWorkT = (v) => {
+          const t = String(v || "").trim();
+          if (t && !workTerms.some((x) => x.toLowerCase() === t.toLowerCase())) workTerms.push(t);
+        };
+        workAliases.filter((a) => !hasCjkChars(a)).forEach(addWorkT);
+        if (workEn) addWorkT(workEn);
+        workAliases.filter((a) => hasCjkChars(a)).forEach(addWorkT);
+        if (workJa) addWorkT(workJa);
+        if (workInput) addWorkT(workInput);
+
+        const charNorms = Array.from(new Set(charQueries.map(normalizeChoiceText).filter(Boolean)));
+        const workNorms = Array.from(new Set(workTerms.map(normalizeChoiceText).filter(Boolean)));
+
+        // 2. 平行查詢角色與作品（若有填作品名，同步抓作品角色清單輔助精準配對）
+        const tasks = finalCharQueries.map((q) => runChoiceAniListCharacterSearch(q).catch(() => []));
+        if (workTerms.length > 0) {
+          tasks.push(runChoiceAniListMediaCharacters(workTerms[0]).catch(() => []));
+        }
+        const results = await Promise.all(tasks);
+
+        const merged = new Map();
+        results.flat().forEach((ch) => {
+          if (!ch || ch.id == null) return;
+          const id = Number(ch.id);
+          const existing = merged.get(id);
+          if (!existing) {
+            merged.set(id, ch);
+          } else {
+            const exNodes = Array.isArray(existing?.media?.nodes) ? existing.media.nodes : [];
+            const nwNodes = Array.isArray(ch?.media?.nodes) ? ch.media.nodes : [];
+            if (nwNodes.length > exNodes.length) {
+              merged.set(id, { ...existing, media: ch.media });
+            }
+          }
+        });
+
+        const ranked = Array.from(merged.values())
+          .map((ch) => ({
+            node: ch,
+            score: scoreChoiceCandidate(ch, charNorms, workNorms)
+          }))
+          .sort((a, b) => b.score - a.score || (Number(b.node.favourites) || 0) - (Number(a.node.favourites) || 0))
+          .slice(0, 7);
+
+        // 若使用者有填作品名且從作品抓出的角色與角色名完全不符，過濾太低分的雜訊
+        const filtered = workNorms.length > 0
+          ? ranked.filter((r) => r.score >= 45).length > 0
+            ? ranked.filter((r) => r.score >= 45)
+            : ranked
+          : ranked;
+
+        choiceExchangeState.isSearching = false;
+        if (filtered.length === 0) {
+          choiceExchangeState.candidates = [];
+          choiceExchangeState.selectedChar = null;
+          choiceExchangeState.feedback = {
+            type: "warn",
+            text: "找不到相符的角色，試著改用更常見的名字或搭配作品名再搜尋看看吧！"
+          };
+          renderChoiceExchangeUI();
+          return;
+        }
+
+        const mapped = filtered.map((r) => ({
+          id: Number(r.node.id),
+          name: r.node?.name?.native || r.node?.name?.full || "未知角色",
+          fullName: r.node?.name?.full || "",
+          nativeName: r.node?.name?.native || "",
+          image: r.node?.image?.large || r.node?.image?.medium || "",
+          favourites: Number(r.node?.favourites) || 0,
+          workTitle: pickBestMediaTitle(r.node, workNorms)
+        }));
+
+        choiceExchangeState.candidates = mapped;
+        choiceExchangeState.selectedChar = mapped[0];
+        choiceExchangeState.feedback = {
+          type: "success",
+          text: mapped.length > 1
+            ? `已找到相符角色！若不是你要的，可以從下方切換其他候選或重新輸入。`
+            : `已找到相符角色！確認無誤後即可按下「確認兌換」。`
+        };
+        if (typeof playGameSfx === "function") playGameSfx("click");
+        renderChoiceExchangeUI();
+      } catch (_) {
+        choiceExchangeState.isSearching = false;
+        choiceExchangeState.feedback = {
+          type: "error",
+          text: "暫時無法連線請重新連線（兌換券未扣除）。"
+        };
+        renderChoiceExchangeUI();
+      }
+    }
+
+    function resetChoicePreview() {
+      if (choiceExchangeState.isRedeeming) return;
+      choiceExchangeState.candidates = [];
+      choiceExchangeState.selectedChar = null;
+      choiceExchangeState.feedback = null;
+      const charEl = document.getElementById("choiceCharNameInput");
+      const workEl = document.getElementById("choiceWorkNameInput");
+      if (charEl) charEl.value = "";
+      if (workEl) workEl.value = "";
+      renderChoiceExchangeUI();
+    }
+
+    async function redeemChoiceCard() {
+      const selected = choiceExchangeState.selectedChar;
+      const tickets = Math.max(0, Math.floor(Number(player?.choiceCardTickets) || 0));
+      if (!selected || choiceExchangeState.isRedeeming) return;
+      if (tickets < 1) {
+        choiceExchangeState.feedback = {
+          type: "warn",
+          text: "目前沒有自選卡片兌換券，無法兌換卡片喔！"
+        };
+        renderChoiceExchangeUI();
+        return;
+      }
+
+      choiceExchangeState.isRedeeming = true;
+      choiceExchangeState.feedback = { type: "info", text: "正在產生卡片並決定稀有度，請稍候……" };
+      renderChoiceExchangeUI();
+
+      try {
+        const list = await fetchCharactersByIds([selected.id]);
+        const fullRaw = list?.[0];
+        if (!fullRaw) throw new Error("fetch_failed");
+
+        const baseCard = buildBaseCardFromAniList(fullRaw);
+        const rarity = rollRarity();
+        const finalCard = applyRarityToCard(baseCard, rarity);
+        const rec = recordDrawnCardToCollection(finalCard);
+
+        // 只有在卡片確認成功產生後才扣除 1 張兌換券
+        player.choiceCardTickets = Math.max(0, (Math.floor(Number(player.choiceCardTickets) || 0)) - 1);
+        savePlayerState(player);
+        updateHud();
+        updateChoiceTicketBadges();
+        if (typeof evaluateHonorTitles === "function") evaluateHonorTitles({ notifyNew: true });
+        if (typeof playGameSfx === "function") {
+          playGameSfx(rarity === "UR" ? "gacha_ur" : rarity === "SR" ? "gacha_sr" : "reward");
+        }
+
+        const note = rec?.dismantled
+          ? `已持有「${finalCard.name}（${rarity}）」，自動分解為 +${rec.materialsGained} 個突破素材！（已扣除 1 張自選卡片兌換券）`
+          : `已成功兌換「${finalCard.name}（${rarity}）」並納入收藏！（已扣除 1 張自選卡片兌換券）`;
+
+        choiceExchangeState.isRedeeming = false;
+        choiceExchangeState.feedback = { type: "success", text: note };
+        renderChoiceExchangeUI();
+
+        if (typeof openCardRewardModal === "function") {
+          openCardRewardModal(finalCard, {
+            badge: "🎟️ 自選卡片兌換",
+            title: `成功兌換「${finalCard.name}（${rarity}）」！`,
+            note
+          });
+        }
+      } catch (_) {
+        choiceExchangeState.isRedeeming = false;
+        choiceExchangeState.feedback = {
+          type: "error",
+          text: "暫時無法連線請重新連線（兌換券未扣除，請稍後再試）。"
+        };
+        renderChoiceExchangeUI();
+      }
+    }
+
+    function renderChoiceExchangeUI() {
+      updateChoiceTicketBadges();
+      const tickets = Math.max(0, Math.floor(Number(player?.choiceCardTickets) || 0));
+      const previewEl = document.getElementById("choicePreviewArea");
+      const redeemBtn = document.getElementById("btnChoiceRedeem");
+      const searchBtn = document.getElementById("btnChoiceSearch");
+      const feedbackEl = document.getElementById("choiceFeedback");
+      const candWrap = document.getElementById("choiceCandidatesWrap");
+      const candGrid = document.getElementById("choiceCandidatesGrid");
+      if (!previewEl) return;
+
+      const selected = choiceExchangeState.selectedChar;
+      if (selected) {
+        previewEl.className = "min-h-[340px] flex flex-col items-center justify-center rounded-2xl border-2 border-rose-300 bg-white p-5 text-center space-y-3 shadow-sm";
+        previewEl.innerHTML = `
+          <div class="relative w-44 sm:w-52 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-amber-300 bg-stone-100 shadow-md">
+            <img
+              src="${escapeHtml(selected.image)}"
+              referrerpolicy="no-referrer"
+              alt="${escapeHtml(selected.name)}"
+              class="w-full h-full object-cover object-top"
+            />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-stone-900/80 text-amber-200 backdrop-blur-xs">
+              預覽中
+            </span>
+          </div>
+          <div class="space-y-1 max-w-full">
+            <div class="font-serif-tc font-black text-xl text-stone-900 leading-tight">${escapeHtml(selected.name)}</div>
+            ${selected.fullName && selected.fullName !== selected.name ? `<div class="text-xs text-stone-500">${escapeHtml(selected.fullName)}</div>` : ""}
+            ${selected.workTitle ? `<div class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">${escapeHtml(selected.workTitle)}</div>` : ""}
+            <div class="text-[11px] font-bold text-stone-500 pt-1">
+              ❤️ 喜愛值：${selected.favourites.toLocaleString()} ・ 稀有度將於兌換時隨機決定
+            </div>
+          </div>
+        `;
+      } else {
+        previewEl.className = "min-h-[340px] flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 p-5 text-center space-y-3";
+        previewEl.innerHTML = `
+          <div class="w-24 h-32 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 flex items-center justify-center text-3xl text-stone-300">
+            ?
+          </div>
+          <div class="space-y-1">
+            <div class="font-bold text-sm text-stone-700">尚未選擇角色</div>
+            <p class="text-xs text-stone-500">請在右側輸入角色名（可搭配作品名）並點擊「搜尋預覽」</p>
+          </div>
+        `;
+      }
+
+      if (redeemBtn) {
+        redeemBtn.disabled = !selected || tickets < 1 || choiceExchangeState.isRedeeming || choiceExchangeState.isSearching;
+        redeemBtn.textContent = choiceExchangeState.isRedeeming
+          ? "正在兌換中……"
+          : tickets < 1
+            ? "確認兌換（目前無兌換券）"
+            : "確認兌換（消耗 1 張券）";
+      }
+      if (searchBtn) {
+        searchBtn.disabled = choiceExchangeState.isSearching || choiceExchangeState.isRedeeming;
+        searchBtn.textContent = choiceExchangeState.isSearching ? "搜尋中……" : "🔍 搜尋預覽角色";
+      }
+
+      if (feedbackEl) {
+        const fb = choiceExchangeState.feedback;
+        if (!fb) {
+          feedbackEl.classList.add("hidden");
+        } else {
+          feedbackEl.classList.remove("hidden");
+          const tone = fb.type === "success"
+            ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+            : fb.type === "warn"
+              ? "bg-amber-50 border-amber-200 text-amber-900"
+              : fb.type === "error"
+                ? "bg-rose-50 border-rose-200 text-rose-900"
+                : "bg-sky-50 border-sky-200 text-sky-900";
+          feedbackEl.className = `rounded-xl border px-3.5 py-2.5 text-xs font-bold leading-relaxed ${tone}`;
+          feedbackEl.textContent = fb.text;
+        }
+      }
+
+      if (candWrap && candGrid) {
+        const others = choiceExchangeState.candidates || [];
+        if (others.length <= 1) {
+          candWrap.classList.add("hidden");
+          candGrid.innerHTML = "";
+        } else {
+          candWrap.classList.remove("hidden");
+          candGrid.innerHTML = others.slice(0, 6).map((c) => {
+            const active = selected && selected.id === c.id;
+            return `
+              <button
+                type="button"
+                data-choice-cand-id="${c.id}"
+                title="${escapeHtml(c.name)}${c.workTitle ? `（${escapeHtml(c.workTitle)}）` : ""}"
+                class="group rounded-xl overflow-hidden border-2 transition cursor-pointer bg-white ${active ? "border-rose-500 ring-2 ring-rose-200" : "border-stone-200 hover:border-amber-400"}"
+              >
+                <div class="aspect-[3/4] bg-stone-100 overflow-hidden">
+                  <img src="${escapeHtml(c.image)}" referrerpolicy="no-referrer" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover object-top" />
+                </div>
+                <div class="px-1 py-1 text-[10px] font-bold text-stone-800 truncate">${escapeHtml(c.name)}</div>
+              </button>
+            `;
+          }).join("");
+          candGrid.querySelectorAll("[data-choice-cand-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const cid = Number(btn.dataset.choiceCandId);
+              const found = choiceExchangeState.candidates.find((x) => x.id === cid);
+              if (found) {
+                choiceExchangeState.selectedChar = found;
+                if (typeof playGameSfx === "function") playGameSfx("click");
+                renderChoiceExchangeUI();
+              }
+            });
+          });
+        }
+      }
     }
 
     /* ================= 道具與武器庫：團隊武器換取與裝備 ================= */
@@ -9402,11 +10323,31 @@ async function fetchCellPortraitImage() {
         });
       });
 
+      document.getElementById("btnChoiceSearch")?.addEventListener("click", () => {
+        searchChoiceCharacterPreview();
+      });
+      ["choiceCharNameInput", "choiceWorkNameInput"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            searchChoiceCharacterPreview();
+          }
+        });
+      });
+      document.getElementById("btnChoiceRedeem")?.addEventListener("click", () => {
+        redeemChoiceCard();
+      });
+      document.getElementById("btnChoiceReset")?.addEventListener("click", () => {
+        resetChoicePreview();
+      });
+
+      updateChoiceTicketBadges();
+      renderChoiceExchangeUI();
       switchSupplyMainTab(supplyMainTab);
       switchSupplySubTab(supplySubTab);
     }
 
-    /* ================= 榮譽榜：全 80 項稱號判定、解鎖與佩戴 ================= */
+    /* ================= 榮譽榜：全 74 項稱號判定、解鎖與佩戴 ================= */
 /* ================= 榮譽榜 34 項稱號引擎（完整獨立模組） ================= */
 const HONOR_SERIES_ALIASES = {
   dragonBall: [
