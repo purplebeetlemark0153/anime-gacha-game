@@ -2479,7 +2479,7 @@
               素材兌換區
             </h2>
             <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-              包含「金幣匯兌所」、「卡牌升等區」與「道具與武器庫」三個子區塊，自由將素材與金幣轉化為收藏與戰力！
+              包含「金幣匯兌所」、「卡牌升等區」與「道具與武器庫」三個子區塊，自由將素材轉化為金幣、升等卡片與團隊武器！
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2513,9 +2513,9 @@
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-serif-tc font-black text-base text-stone-900">2. 卡牌升等區</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">5 金幣升一階</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">2 素材升一階</span>
             </div>
-            <p class="text-xs text-stone-600">選擇持有的 N / R / SR 卡並消耗 5 金幣，獲得高一階稀有度卡片且原卡仍然保留。</p>
+            <p class="text-xs text-stone-600">選擇持有的 N / R / SR 卡並消耗 2 素材，獲得高一階稀有度卡片且原卡仍然保留。</p>
           </button>
 
           <button
@@ -2527,7 +2527,7 @@
               <span class="font-serif-tc font-black text-base text-stone-900">3. 道具與武器庫</span>
               <span id="arsenalOwnedBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 / 5 已持有</span>
             </div>
-            <p class="text-xs text-stone-600">滿足收集條件並消耗金幣即可換取團隊武器（限換一次），可於討伐戰、賽魯遊戲或無限城整隊裝備。</p>
+            <p class="text-xs text-stone-600">滿足收集條件並消耗素材即可換取團隊武器（限換一次），可於討伐戰、賽魯遊戲或無限城整隊裝備。</p>
           </button>
         </div>
 
@@ -2589,7 +2589,7 @@
             <div>
               <h3 class="font-serif-tc text-lg font-bold text-stone-900">卡牌升等區</h3>
               <p class="text-xs text-stone-500 mt-0.5">
-                選擇已持有的 <strong>N / R / SR</strong> 卡片並消耗 <strong class="text-amber-700">5 金幣</strong>，即可取得高一階稀有度（N→R、R→SR、SR→UR）的同角色卡片，且<strong>原卡片仍然保留</strong>（若已持有目標稀有度則不可重複升等）。
+                選擇已持有的 <strong>N / R / SR</strong> 卡片並消耗 <strong class="text-indigo-700">2 素材</strong>，即可取得高一階稀有度（N→R、R→SR、SR→UR）的同角色卡片，且<strong>原卡片仍然保留</strong>（若已持有目標稀有度則不可重複升等）。
               </p>
             </div>
             <span id="upgradeCountBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-900 tabular-nums">
@@ -2696,7 +2696,7 @@
             <div>
               <h3 class="font-serif-tc text-lg font-bold text-stone-900">道具與武器庫</h3>
               <p class="text-xs text-stone-500 mt-0.5">
-                達成指定角色收集條件並消耗金幣即可換取武器（<strong>每把限換一次</strong>，不可重複換取）。武器採<strong>整隊共用裝備 1 個</strong>，可分別裝備於「討伐戰」、「賽魯遊戲」與「無限城」。
+                達成指定角色收集條件並消耗素材即可換取武器（<strong>每把限換一次</strong>，不可重複換取）。武器採<strong>整隊共用裝備 1 個</strong>，可分別裝備於「討伐戰」、「賽魯遊戲」與「無限城」。
               </p>
             </div>
             <span id="arsenalSummaryPill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 tabular-nums">
@@ -3758,7 +3758,9 @@ async function fetchCellPortraitImage() {
           teamFiveSameSeriesCompleted: false,
           kaitoCompleted: false,
           otakuGameCompleted: false,
-          crossoverCompleted: false
+          crossoverCompleted: false,
+          choiceTicketUsed: false,
+          cell7000DamageDone: false
         },
         claimedFirstTimeSupplies: [],
         teamBattleLastRewardDate: null,
@@ -5884,6 +5886,11 @@ async function fetchCellPortraitImage() {
       const damage = stats.totalDamage ?? stats.finalAtk;
       const prevBest = Number(player.cellBestDamage) || 0;
       let rewardInfo = { totalBonusCoins: 0, newlyClaimedCount: 0 };
+
+      if (damage >= 7000) {
+        player.supplyStats = player.supplyStats || {};
+        player.supplyStats.cell7000DamageDone = true;
+      }
 
       if (damage > prevBest) {
         player.cellBestDamage = damage;
@@ -8402,6 +8409,26 @@ async function fetchCellPortraitImage() {
           unlocked: Boolean(player.supplyStats?.otakuGameCompleted)
         },
         {
+          id: "first_choice_ticket_used",
+          category: "gameplay",
+          categoryLabel: "登入與玩法",
+          condition: "首次使用自選卡片兌換券",
+          rewardText: "領取金幣20",
+          gold: 20,
+          unlocked: Boolean(player.supplyStats?.choiceTicketUsed)
+        },
+        {
+          id: "first_cell_7000_damage",
+          category: "gameplay",
+          categoryLabel: "登入與玩法",
+          condition: "首次在賽魯遊戲打出7000(含)以上的傷害",
+          rewardText: "領取一張自選卡片兌換券",
+          gold: 0,
+          choiceTickets: 1,
+          isChoiceCardTicket: true,
+          unlocked: Boolean(player.supplyStats?.cell7000DamageDone || (Number(player.cellBestDamage) || 0) >= 7000)
+        },
+        {
           id: "first_honor_any_title_50",
           category: "gameplay",
           categoryLabel: "登入與玩法",
@@ -8561,12 +8588,16 @@ async function fetchCellPortraitImage() {
         if (target.gold > 0) {
           player.coins += target.gold;
         }
+        if (target.choiceTickets > 0) {
+          player.choiceCardTickets = (Math.floor(Number(player.choiceCardTickets) || 0)) + target.choiceTickets;
+        }
 
         claimedSet.add(target.id);
         player.claimedFirstTimeSupplies = Array.from(claimedSet);
         savePlayerState(player);
         playGameSfx(urRes ? "gacha_ur" : "reward");
         updateHud();
+        if (typeof updateChoiceTicketBadges === "function") updateChoiceTicketBadges();
         evaluateHonorTitles({ notifyNew: true });
         if (activeTab === "collection") renderCollection();
 
@@ -8614,6 +8645,7 @@ async function fetchCellPortraitImage() {
 
       const claimedSet = new Set(Array.isArray(player.claimedFirstTimeSupplies) ? player.claimedFirstTimeSupplies : []);
       let totalGold = 0;
+      let totalChoiceTickets = 0;
       const urResults = [];
       let claimedCount = 0;
 
@@ -8627,6 +8659,9 @@ async function fetchCellPortraitImage() {
           if (item.gold > 0) {
             totalGold += item.gold;
           }
+          if (item.choiceTickets > 0) {
+            totalChoiceTickets += item.choiceTickets;
+          }
           claimedSet.add(item.id);
           claimedCount += 1;
         }
@@ -8634,21 +8669,26 @@ async function fetchCellPortraitImage() {
         if (totalGold > 0) {
           player.coins += totalGold;
         }
+        if (totalChoiceTickets > 0) {
+          player.choiceCardTickets = (Math.floor(Number(player.choiceCardTickets) || 0)) + totalChoiceTickets;
+        }
         player.claimedFirstTimeSupplies = Array.from(claimedSet);
         savePlayerState(player);
         playGameSfx(urResults.length > 0 ? "gacha_ur" : "reward");
         updateHud();
+        if (typeof updateChoiceTicketBadges === "function") updateChoiceTicketBadges();
         evaluateHonorTitles({ notifyNew: true });
         if (activeTab === "collection") renderCollection();
 
         const parts = urResults.map((r) => `必中 UR 卡「${r.card.name}」`);
         if (totalGold > 0) parts.push(`金幣 +${totalGold}`);
+        if (totalChoiceTickets > 0) parts.push(`自選卡片兌換券 +${totalChoiceTickets}`);
         if (urResults.length > 0) {
           const lastUr = urResults[urResults.length - 1];
           openCardRewardModal(lastUr.card, {
             badge: urResults.length > 1 ? `★ 補給必中 UR（共 ${urResults.length} 張）` : "★ 補給必中 UR",
             title: `已領取 ${claimedCount} 項首次補給！`,
-            note: `${lastUr.rec?.dismantled ? `（重複分解 +${lastUr.rec.materialsGained} 素材）` : "已納入一覽卡收藏！"}${urResults.length > 1 ? ` 其餘必中 UR 卡亦可至抽卡台結果與一覽卡查看。` : ""}${totalGold > 0 ? ` 同時獲得金幣 +${totalGold}！` : ""}`
+            note: `${lastUr.rec?.dismantled ? `（重複分解 +${lastUr.rec.materialsGained} 素材）` : "已納入一覽卡收藏！"}${urResults.length > 1 ? ` 其餘必中 UR 卡亦可至抽卡台結果與一覽卡查看。` : ""}${totalGold > 0 ? ` 同時獲得金幣 +${totalGold}！` : ""}${totalChoiceTickets > 0 ? ` 同時獲得自選卡片兌換券 +${totalChoiceTickets}！` : ""}`
           });
         }
         showBanner({
@@ -8660,9 +8700,13 @@ async function fetchCellPortraitImage() {
         if (totalGold > 0) {
           player.coins += totalGold;
         }
+        if (totalChoiceTickets > 0) {
+          player.choiceCardTickets = (Math.floor(Number(player.choiceCardTickets) || 0)) + totalChoiceTickets;
+        }
         player.claimedFirstTimeSupplies = Array.from(claimedSet);
         savePlayerState(player);
         updateHud();
+        if (typeof updateChoiceTicketBadges === "function") updateChoiceTicketBadges();
         if (activeTab === "collection") renderCollection();
         showBanner({
           type: "warn",
@@ -8781,7 +8825,9 @@ async function fetchCellPortraitImage() {
 
           const rewardBadgeCls = item.isGuaranteedUrSinglePull
             ? "bg-purple-100 text-purple-900 border-purple-300"
-            : "bg-amber-50 text-amber-900 border-amber-200";
+            : item.isChoiceCardTicket
+              ? "bg-rose-100 text-rose-900 border-rose-300"
+              : "bg-amber-50 text-amber-900 border-amber-200";
 
           return `
             <div class="rounded-2xl border ${cardBorder} p-4 flex items-center justify-between gap-3 transition">
@@ -8820,7 +8866,7 @@ async function fetchCellPortraitImage() {
     let supplyMainTab = "claims";
     let supplySubTab = "coin";
     const UPGRADE_NEXT_RARITY = { N: "R", R: "SR", SR: "UR" };
-    const UPGRADE_COIN_COST = 5;
+    const UPGRADE_MATERIAL_COST = 2;
 
     function switchSupplyMainTab(tab) {
       supplyMainTab = ["claims", "exchange", "choice"].includes(tab) ? tab : "claims";
@@ -9066,7 +9112,7 @@ async function fetchCellPortraitImage() {
         SR: "bg-blue-600 text-white",
         UR: "bg-gradient-to-r from-purple-600 to-pink-500 text-white"
       };
-      const curCoins = Number(player.coins) || 0;
+      const curMaterials = Number(player.materials) || 0;
 
       grid.innerHTML = list.map((card) => {
         const nextRarity = UPGRADE_NEXT_RARITY[card.rarity];
@@ -9074,15 +9120,15 @@ async function fetchCellPortraitImage() {
         const nextOwned = Boolean(player.ownedCards?.[nextKey] && (player.ownedCards[nextKey].count ?? 1) > 0);
         const preview = computeUpgradedPreviewCard(card, nextRarity);
         const fallbackSvg = createSvgDataUri("#1e293b", "#0f172a", "#e2e8f0", card.name || "角色", card.work || "");
-        const canUpgrade = !nextOwned && curCoins >= UPGRADE_COIN_COST;
+        const canUpgrade = !nextOwned && curMaterials >= UPGRADE_MATERIAL_COST;
 
         let btnHtml = "";
         if (nextOwned) {
           btnHtml = `<button type="button" disabled class="w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default">✓ 已持有 ${nextRarity} 卡</button>`;
-        } else if (curCoins < UPGRADE_COIN_COST) {
-          btnHtml = `<button type="button" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-stone-100 text-stone-400 border border-stone-200 cursor-not-allowed">金幣不足（需 ${UPGRADE_COIN_COST} 金幣）</button>`;
+        } else if (curMaterials < UPGRADE_MATERIAL_COST) {
+          btnHtml = `<button type="button" disabled class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-stone-100 text-stone-400 border border-stone-200 cursor-not-allowed">素材不足（需 ${UPGRADE_MATERIAL_COST} 素材）</button>`;
         } else {
-          btnHtml = `<button type="button" data-upgrade-key="${escapeHtml(card.key)}" class="upgrade-card-btn w-full py-2 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-purple-700 to-indigo-600 hover:brightness-110 text-white shadow-sm cursor-pointer transition">消耗 ${UPGRADE_COIN_COST} 金幣 → 升等 ${nextRarity}</button>`;
+          btnHtml = `<button type="button" data-upgrade-key="${escapeHtml(card.key)}" class="upgrade-card-btn w-full py-2 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-purple-700 to-indigo-600 hover:brightness-110 text-white shadow-sm cursor-pointer transition">消耗 ${UPGRADE_MATERIAL_COST} 素材 → 升等 ${nextRarity}</button>`;
         }
 
         return `
@@ -9146,14 +9192,14 @@ async function fetchCellPortraitImage() {
         return;
       }
 
-      const curCoins = Number(player.coins) || 0;
-      if (curCoins < UPGRADE_COIN_COST) {
-        showExchangeFeedback("upgradeCardFeedback", "warn", `金幣不足！需要 ${UPGRADE_COIN_COST} 金幣（目前 ${curCoins} 金幣）。`);
+      const curMaterials = Number(player.materials) || 0;
+      if (curMaterials < UPGRADE_MATERIAL_COST) {
+        showExchangeFeedback("upgradeCardFeedback", "warn", `素材不足！需要 ${UPGRADE_MATERIAL_COST} 素材（目前 ${curMaterials} 素材）。`);
         return;
       }
 
       const upgradedCard = computeUpgradedPreviewCard(card, nextRarity);
-      player.coins = curCoins - UPGRADE_COIN_COST;
+      player.materials = curMaterials - UPGRADE_MATERIAL_COST;
       recordDrawnCardToCollection(upgradedCard);
 
       savePlayerState(player);
@@ -9163,7 +9209,7 @@ async function fetchCellPortraitImage() {
       renderSupplyHallUI();
       if (activeTab === "collection") renderCollection();
 
-      showExchangeFeedback("upgradeCardFeedback", "success", `升等成功！消耗 ${UPGRADE_COIN_COST} 金幣取得「${upgradedCard.name}（${nextRarity}・${upgradedCard.stars}★）」，原本的 ${card.rarity} 卡仍然保留！`);
+      showExchangeFeedback("upgradeCardFeedback", "success", `升等成功！消耗 ${UPGRADE_MATERIAL_COST} 素材取得「${upgradedCard.name}（${nextRarity}・${upgradedCard.stars}★）」，原本的 ${card.rarity} 卡仍然保留！`);
       showBanner({
         type: "reward",
         title: "卡牌升等成功！",
@@ -9173,7 +9219,7 @@ async function fetchCellPortraitImage() {
         openCardRewardModal(upgradedCard, {
           badge: `✦ 卡牌升等（${card.rarity} → ${nextRarity}）`,
           title: `成功獲得「${upgradedCard.name}（${nextRarity}）」！`,
-          note: `已消耗 ${UPGRADE_COIN_COST} 金幣完成升等，原本的 ${card.rarity} 卡仍然保留於一覽卡中！`
+          note: `已消耗 ${UPGRADE_MATERIAL_COST} 素材完成升等，原本的 ${card.rarity} 卡仍然保留於一覽卡中！`
         });
       }
     }
@@ -9762,9 +9808,13 @@ async function fetchCellPortraitImage() {
 
         // 只有在卡片確認成功產生後才扣除 1 張兌換券
         player.choiceCardTickets = Math.max(0, (Math.floor(Number(player.choiceCardTickets) || 0)) - 1);
+        player.supplyStats = player.supplyStats || {};
+        player.supplyStats.choiceTicketUsed = true;
         savePlayerState(player);
         updateHud();
         updateChoiceTicketBadges();
+        if (typeof updateSupplyTabBadge === "function") updateSupplyTabBadge();
+        if (activeTab === "supply" && typeof renderSupplyHallUI === "function") renderSupplyHallUI();
         if (typeof evaluateHonorTitles === "function") evaluateHonorTitles({ notifyNew: true });
         if (typeof playGameSfx === "function") {
           playGameSfx(rarity === "UR" ? "gacha_ur" : rarity === "SR" ? "gacha_sr" : "reward");
@@ -9920,7 +9970,7 @@ async function fetchCellPortraitImage() {
         icon: "⚔️",
         mode: "raid",
         modeLabel: "僅限討伐戰",
-        coinCost: 10,
+        materialCost: 10,
         targetCount: 10,
         reqLabel: "持有 10 個 ATK 超過 1100 的角色",
         effectText: "僅能在討伐戰裝備。整隊共用，每場僅限一次：我方第一個出手的角色於首次出手可連續攻擊兩次。",
@@ -9934,7 +9984,7 @@ async function fetchCellPortraitImage() {
         icon: "🛡️",
         mode: "raid",
         modeLabel: "僅限討伐戰",
-        coinCost: 10,
+        materialCost: 10,
         targetCount: 10,
         reqLabel: "持有 10 個 HP 超過 850 的角色",
         effectText: "僅能在討伐戰裝備。整隊共用，每場僅限一次：魔王的第一次攻擊無法造成傷害。",
@@ -9948,7 +9998,7 @@ async function fetchCellPortraitImage() {
         icon: "🫘",
         mode: "cell",
         modeLabel: "僅限賽魯遊戲",
-        coinCost: 10,
+        materialCost: 10,
         targetCount: 10,
         reqLabel: "持有 10 個 UR 的角色",
         effectText: "僅能在賽魯遊戲裝備。整隊共用，發動五卡合力攻擊時造成的總傷害無條件 +500。",
@@ -9962,7 +10012,7 @@ async function fetchCellPortraitImage() {
         icon: "🔷",
         mode: "raid",
         modeLabel: "僅限討伐戰",
-        coinCost: 10,
+        materialCost: 10,
         targetCount: 10,
         reqLabel: "持有 10 個喜愛值超過 800 的角色",
         effectText: "僅能在討伐戰裝備。整隊共用，每場僅限一次：同時具備「勇者之劍（首次出手攻擊兩次）」與「千年之盾（擋下魔王首次攻擊）」效果。",
@@ -9976,7 +10026,7 @@ async function fetchCellPortraitImage() {
         icon: "🔮",
         mode: "castle",
         modeLabel: "僅限無限城",
-        coinCost: 10,
+        materialCost: 10,
         targetCount: 10,
         reqLabel: "持有 10 個喜愛值在 700 以上的 UR 角色",
         effectText: "僅能在無限城裝備。整隊共用，每場戰鬥限一次：我方第一個被打倒的角色無條件滿血復活一次。",
@@ -10055,7 +10105,7 @@ async function fetchCellPortraitImage() {
         const def = getWeaponDef(weaponIdOrNull);
         if (!def || def.mode !== mode) return false;
         if (!owned.has(def.id)) {
-          showExchangeFeedback("arsenalWeaponFeedback", "warn", `尚未取得「${def.name}」，請先滿足條件並消耗金幣換取。`);
+          showExchangeFeedback("arsenalWeaponFeedback", "warn", `尚未取得「${def.name}」，請先滿足條件並消耗素材換取。`);
           return false;
         }
       }
@@ -10092,13 +10142,13 @@ async function fetchCellPortraitImage() {
         return;
       }
 
-      const curCoins = Number(player.coins) || 0;
-      if (curCoins < def.coinCost) {
-        showExchangeFeedback("arsenalWeaponFeedback", "warn", `金幣不足！換取「${def.name}」需要 ${def.coinCost} 金幣（目前 ${curCoins} 金幣）。`);
+      const curMaterials = Number(player.materials) || 0;
+      if (curMaterials < def.materialCost) {
+        showExchangeFeedback("arsenalWeaponFeedback", "warn", `素材不足！換取「${def.name}」需要 ${def.materialCost} 素材（目前 ${curMaterials} 素材）。`);
         return;
       }
 
-      player.coins = curCoins - def.coinCost;
+      player.materials = curMaterials - def.materialCost;
       player.ownedWeapons.push(def.id);
       if (def.mode === "raid" && !player.equippedRaidWeapon) {
         player.equippedRaidWeapon = def.id;
@@ -10117,11 +10167,11 @@ async function fetchCellPortraitImage() {
       if (typeof window.refreshRaidWeaponBar === "function") window.refreshRaidWeaponBar();
 
       const modeName = getWeaponModeDisplayName(def.mode);
-      showExchangeFeedback("arsenalWeaponFeedback", "success", `成功換取「${def.icon} ${def.name}」（消耗 ${def.coinCost} 金幣）！已自動為「${modeName}」整隊裝備（若尚未裝備其他武器）。`);
+      showExchangeFeedback("arsenalWeaponFeedback", "success", `成功換取「${def.icon} ${def.name}」（消耗 ${def.materialCost} 素材）！已自動為「${modeName}」整隊裝備（若尚未裝備其他武器）。`);
       showBanner({
         type: "reward",
         title: "取得新團隊武器！",
-        text: `消耗 ${def.coinCost} 金幣換取了「${def.name}」，可於${modeName}整隊裝備使用！`
+        text: `消耗 ${def.materialCost} 素材換取了「${def.name}」，可於${modeName}整隊裝備使用！`
       });
     }
 
@@ -10136,7 +10186,7 @@ async function fetchCellPortraitImage() {
       const grid = document.getElementById("arsenalWeaponGrid");
       if (!grid) return;
 
-      const curCoins = Number(player.coins) || 0;
+      const curMaterials = Number(player.materials) || 0;
       grid.innerHTML = WEAPON_CATALOG.map((w) => {
         const isOwned = owned.has(w.id);
         const progress = getWeaponProgressCount(w);
@@ -10168,13 +10218,13 @@ async function fetchCellPortraitImage() {
         } else if (!reqMet) {
           actionHtml = `
             <button type="button" disabled class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-stone-100 text-stone-500 border border-stone-200 cursor-not-allowed">
-              尚未達成條件（${progress} / ${w.targetCount}）｜換取需 ${w.coinCost} 金幣
+              尚未達成條件（${progress} / ${w.targetCount}）｜換取需 ${w.materialCost} 素材
             </button>
           `;
-        } else if (curCoins < w.coinCost) {
+        } else if (curMaterials < w.materialCost) {
           actionHtml = `
-            <button type="button" disabled class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-not-allowed">
-              條件已達成！金幣不足（需 ${w.coinCost} 金幣）
+            <button type="button" disabled class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-not-allowed">
+              條件已達成！素材不足（需 ${w.materialCost} 素材）
             </button>
           `;
         } else {
@@ -10184,7 +10234,7 @@ async function fetchCellPortraitImage() {
               data-buy-weapon="${w.id}"
               class="arsenal-buy-btn w-full py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white shadow-sm cursor-pointer transition"
             >
-              條件已達成！消耗 ${w.coinCost} 金幣換取「${escapeHtml(w.name)}」
+              條件已達成！消耗 ${w.materialCost} 素材換取「${escapeHtml(w.name)}」
             </button>
           `;
         }
@@ -10209,8 +10259,8 @@ async function fetchCellPortraitImage() {
                     </span>
                   </div>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 tabular-nums shrink-0">
-                  消耗 ${w.coinCost} 金幣
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 text-indigo-900 tabular-nums shrink-0">
+                  消耗 ${w.materialCost} 素材
                 </span>
               </div>
 
