@@ -2388,7 +2388,7 @@
               <span class="font-serif-tc font-black text-base text-stone-900">2. 素材兌換</span>
               <span id="supplyMainExchangeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 tabular-nums">素材 0 ・ 金幣 0</span>
             </div>
-            <p class="text-xs text-stone-600">包含「金幣匯兌所（1 素材 = 10 金幣）」、「卡牌升等區」與「道具與武器庫（5 把團隊武器）」。</p>
+            <p class="text-xs text-stone-600">包含「金幣匯兌所（1 素材 = 10 金幣）」、「卡牌升等區」與「道具與武器庫（7 項團隊裝備）」。</p>
           </button>
 
           <button
@@ -2525,7 +2525,7 @@
           >
             <div class="flex items-center justify-between gap-2">
               <span class="font-serif-tc font-black text-base text-stone-900">3. 道具與武器庫</span>
-              <span id="arsenalOwnedBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 / 5 已持有</span>
+              <span id="arsenalOwnedBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 / 7 已持有</span>
             </div>
             <p class="text-xs text-stone-600">滿足收集條件並消耗素材即可換取團隊武器（限換一次），可於討伐戰、賽魯遊戲或無限城整隊裝備。</p>
           </button>
@@ -2696,11 +2696,11 @@
             <div>
               <h3 class="font-serif-tc text-lg font-bold text-stone-900">道具與武器庫</h3>
               <p class="text-xs text-stone-500 mt-0.5">
-                達成指定角色收集條件並消耗素材即可換取武器（<strong>每把限換一次</strong>，不可重複換取）。武器採<strong>整隊共用裝備 1 個</strong>，可分別裝備於「討伐戰」、「賽魯遊戲」與「無限城」。
+                達成指定條件並消耗素材即可換取裝備（<strong>每項限換一次</strong>，不可重複換取）。採<strong>整隊／單模式共用裝備 1 個</strong>，可分別裝備於「討伐戰」、「賽魯遊戲」、「無限城」與「跨作品亂鬥」。
               </p>
             </div>
             <span id="arsenalSummaryPill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 tabular-nums">
-              已收集武器 0 / 5
+              已收集武器 0 / 7
             </span>
           </div>
 
@@ -3777,6 +3777,7 @@ async function fetchCellPortraitImage() {
         equippedRaidWeapon: null,
         equippedCellWeapon: null,
         equippedCastleWeapon: null,
+        equippedCrossoverWeapon: null,
         soundEnabled: true,
         favoriteCardKeys: [],
         infiniteCastle: {
@@ -3784,7 +3785,9 @@ async function fetchCellPortraitImage() {
           highestClearedFloor: 0,
           lastChallengeDate: null,
           currentBoss: null,
-          activeRun: null
+          activeRun: null,
+          sprayUsedFloors: [],
+          bossFirstHitFloors: []
         },
         ownedCards: {}
       };
@@ -3796,12 +3799,20 @@ async function fetchCellPortraitImage() {
         highestClearedFloor: 0,
         lastChallengeDate: null,
         currentBoss: null,
-        activeRun: null
+        activeRun: null,
+        sprayUsedFloors: [],
+        bossFirstHitFloors: []
       };
       if (!raw || typeof raw !== "object") return def;
       const floor = Math.max(1, Math.floor(Number(raw.floor) || 1));
       const highestClearedFloor = Math.max(0, Math.floor(Number(raw.highestClearedFloor) || 0));
       const lastChallengeDate = typeof raw.lastChallengeDate === "string" ? raw.lastChallengeDate : null;
+      const sprayUsedFloors = Array.isArray(raw.sprayUsedFloors)
+        ? Array.from(new Set(raw.sprayUsedFloors.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n >= 1)))
+        : [];
+      const bossFirstHitFloors = Array.isArray(raw.bossFirstHitFloors)
+        ? Array.from(new Set(raw.bossFirstHitFloors.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n >= 1)))
+        : [];
       let currentBoss = null;
       if (raw.currentBoss && typeof raw.currentBoss === "object" && Number(raw.currentBoss.floor) === floor && raw.currentBoss.charId != null) {
         currentBoss = {
@@ -3828,7 +3839,7 @@ async function fetchCellPortraitImage() {
           }))
         };
       }
-      return { floor, highestClearedFloor, lastChallengeDate, currentBoss, activeRun };
+      return { floor, highestClearedFloor, lastChallengeDate, currentBoss, activeRun, sprayUsedFloors, bossFirstHitFloors };
     }
 
     function loadPlayerState() {
@@ -3873,6 +3884,7 @@ async function fetchCellPortraitImage() {
             equippedRaidWeapon: typeof parsed.equippedRaidWeapon === "string" ? parsed.equippedRaidWeapon : null,
             equippedCellWeapon: typeof parsed.equippedCellWeapon === "string" ? parsed.equippedCellWeapon : null,
             equippedCastleWeapon: typeof parsed.equippedCastleWeapon === "string" ? parsed.equippedCastleWeapon : null,
+            equippedCrossoverWeapon: typeof parsed.equippedCrossoverWeapon === "string" ? parsed.equippedCrossoverWeapon : null,
             soundEnabled: parsed.soundEnabled !== false,
             favoriteCardKeys: Array.isArray(parsed.favoriteCardKeys) ? Array.from(new Set(parsed.favoriteCardKeys)) : [],
             infiniteCastle: normalizeInfiniteCastleState(parsed.infiniteCastle),
@@ -7374,43 +7386,68 @@ async function fetchCellPortraitImage() {
         return { finished: true, winner: "player" };
       }
 
-      // 2. 魔王反擊我方隨機 1 名存活角色（無會心一擊、無 MISS）
+      // 2. 魔王反擊我方隨機 1 名存活角色（透明人間噴霧：每樓層僅對第一天的第一擊必定 MISS）
       const aliveAfter = [];
       run.party.forEach((u, idx) => {
         if (u && u.currentHp > 0) aliveAfter.push(idx);
       });
       const defIdx = aliveAfter[Math.floor(Math.random() * aliveAfter.length)];
       const defender = run.party[defIdx];
-      const bossDmg = Math.max(1, Number(boss.maxAtk) || 100);
-      defender.currentHp = Math.max(0, defender.currentHp - bossDmg);
+      const equippedCastleWeapon = typeof getEquippedCastleWeaponDef === "function" ? getEquippedCastleWeaponDef() : null;
+      if (!Array.isArray(ic.sprayUsedFloors)) ic.sprayUsedFloors = [];
+      if (!Array.isArray(ic.bossFirstHitFloors)) ic.bossFirstHitFloors = [];
+      const isFloorFirstBossHit = !ic.bossFirstHitFloors.includes(boss.floor);
+      if (isFloorFirstBossHit) {
+        ic.bossFirstHitFloors.push(boss.floor);
+      }
+      let dodgedBySpray = false;
+      if (isFloorFirstBossHit && equippedCastleWeapon?.id === "invisible_spray" && !ic.sprayUsedFloors.includes(boss.floor)) {
+        ic.sprayUsedFloors.push(boss.floor);
+        dodgedBySpray = true;
+      }
 
-      appendCastleLog(
-        `↳ <span class="text-rose-300 font-bold">${escapeHtml(boss.name)}</span> 反擊 ` +
-        `<span class="text-sky-300 font-bold">${escapeHtml(defender.name)}</span>，造成 <strong class="text-amber-200">${bossDmg}</strong> 傷害` +
-        `（${defender.currentHp.toLocaleString()}/${defender.maxHp.toLocaleString()}）`
-      );
-
+      const bossDmg = dodgedBySpray ? 0 : Math.max(1, Number(boss.maxAtk) || 100);
       let revivedByDragonBall = false;
-      if (defender.currentHp <= 0) {
-        const equippedCastleWeapon = typeof getEquippedCastleWeaponDef === "function" ? getEquippedCastleWeaponDef() : null;
-        if (equippedCastleWeapon?.id === "dragon_balls" && !run.dragonBallUsed) {
-          run.dragonBallUsed = true;
-          defender.currentHp = defender.maxHp;
-          revivedByDragonBall = true;
-          if (animate && typeof playGameSfx === "function") playGameSfx("reward");
-          appendCastleLog(
-            `   🔮 <strong class="text-amber-300">【七龍珠】奇蹟發動！</strong>` +
-            `<span class="text-sky-300 font-bold">${escapeHtml(defender.name)}</span> 無條件滿血復活（HP 恢復至 ${defender.maxHp.toLocaleString()} / ${defender.maxHp.toLocaleString()}）！`
-          );
-        } else {
-          appendCastleLog(`   ✖ <span class="text-stone-400 font-bold">${escapeHtml(defender.name)} 體力歸零倒下！</span>`);
+
+      if (dodgedBySpray) {
+        if (animate && typeof playGameSfx === "function") playGameSfx("reward");
+        appendCastleLog(
+          `↳ 💨 <strong class="text-cyan-300">【透明人間噴霧】發動！</strong>` +
+          `<span class="text-rose-300 font-bold">${escapeHtml(boss.name)}</span> 對 ` +
+          `<span class="text-sky-300 font-bold">${escapeHtml(defender.name)}</span> 的第 ${boss.floor} 層第一擊 <strong class="text-cyan-200">必定 MISS（傷害 0）</strong>！`
+        );
+      } else {
+        defender.currentHp = Math.max(0, defender.currentHp - bossDmg);
+
+        appendCastleLog(
+          `↳ <span class="text-rose-300 font-bold">${escapeHtml(boss.name)}</span> 反擊 ` +
+          `<span class="text-sky-300 font-bold">${escapeHtml(defender.name)}</span>，造成 <strong class="text-amber-200">${bossDmg}</strong> 傷害` +
+          `（${defender.currentHp.toLocaleString()}/${defender.maxHp.toLocaleString()}）`
+        );
+
+        if (defender.currentHp <= 0) {
+          if (equippedCastleWeapon?.id === "dragon_balls" && !run.dragonBallUsed) {
+            run.dragonBallUsed = true;
+            defender.currentHp = defender.maxHp;
+            revivedByDragonBall = true;
+            if (animate && typeof playGameSfx === "function") playGameSfx("reward");
+            appendCastleLog(
+              `   🔮 <strong class="text-amber-300">【七龍珠】奇蹟發動！</strong>` +
+              `<span class="text-sky-300 font-bold">${escapeHtml(defender.name)}</span> 無條件滿血復活（HP 恢復至 ${defender.maxHp.toLocaleString()} / ${defender.maxHp.toLocaleString()}）！`
+            );
+          } else {
+            appendCastleLog(`   ✖ <span class="text-stone-400 font-bold">${escapeHtml(defender.name)} 體力歸零倒下！</span>`);
+          }
         }
       }
 
       if (animate) {
         const stEl = document.getElementById("castleArenaStatusText");
         const subEl = document.getElementById("castleArenaSubText");
-        if (revivedByDragonBall) {
+        if (dodgedBySpray) {
+          if (stEl) stEl.textContent = `${attacker.name} -${allyDmg} ⇄ 💨 魔王首擊 MISS！`;
+          if (subEl) subEl.textContent = `透明人間噴霧生效！${defender.name} 閃避了第 ${boss.floor} 層魔王第一擊（本層限一次，跨日不重置）！`;
+        } else if (revivedByDragonBall) {
           if (stEl) stEl.textContent = `🔮 七龍珠奇蹟復活！`;
           if (subEl) subEl.textContent = `${defender.name} 倒下瞬間無條件滿血復活（${defender.maxHp.toLocaleString()} HP）！`;
         } else {
@@ -7882,47 +7919,76 @@ async function fetchCellPortraitImage() {
       const bar = document.getElementById("castleWeaponBar");
       if (!bar) return;
       const owned = typeof getOwnedWeaponSet === "function" ? getOwnedWeaponSet() : new Set();
-      const hasDragonBall = owned.has("dragon_balls");
+      const castleWeapons = (typeof WEAPON_CATALOG !== "undefined" ? WEAPON_CATALOG : []).filter((w) => w.mode === "castle" && owned.has(w.id));
       const equipped = typeof getEquippedCastleWeaponDef === "function" ? getEquippedCastleWeaponDef() : null;
-      const isEq = equipped?.id === "dragon_balls";
       const ic = getInfiniteCastleState();
+      const curFloor = Math.max(1, Number(ic.floor) || 1);
       const locked = isCastleRunLockedForEditing();
-      const usedToday = Boolean(ic.activeRun?.dragonBallUsed);
+      const dragonBallUsed = Boolean(ic.activeRun?.dragonBallUsed);
+      const sprayUsedFloor = Array.isArray(ic.sprayUsedFloors) && ic.sprayUsedFloors.includes(curFloor);
+      const floorFirstHitTaken = Array.isArray(ic.bossFirstHitFloors) && ic.bossFirstHitFloors.includes(curFloor);
 
-      if (!hasDragonBall) {
+      if (castleWeapons.length === 0) {
         bar.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-[11px]">
             <span class="font-extrabold text-amber-950">整隊武器（無限城專用）</span>
-            <span class="text-stone-500 font-semibold">尚未取得「七龍珠」</span>
+            <span class="text-stone-500 font-semibold">尚未持有無限城裝備</span>
           </div>
           <div class="text-[10px] text-stone-600">
-            前往「補給室 → 素材兌換區 → 道具與武器庫」滿足條件可換取「🔮 七龍珠」（首位被打倒角色無條件滿血復活一次）。
+            前往「補給室 → 素材兌換區 → 道具與武器庫」滿足條件可換取「🔮 七龍珠」或「💨 透明人間噴霧」（整隊限裝備 1 個）。
           </div>
         `;
         return;
       }
 
       bar.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-[11px] font-black text-amber-950">整隊武器：🔮 七龍珠 ${isEq ? (usedToday ? "（本場已發動復活）" : "（待觸發滿血復活）") : ""}</div>
-            <div class="text-[10px] text-amber-800 font-semibold">每場戰鬥限一次：我方第一個被打倒的角色無條件滿血復活一次</div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-black text-amber-950">整隊武器（無限城專用・限裝 1 個）</span>
+            <span class="text-[10px] font-bold text-amber-800">${equipped ? `目前裝備：${equipped.icon} ${escapeHtml(equipped.name)}` : "未裝備"}</span>
           </div>
-          <button
-            type="button"
-            id="btnToggleCastleDragonBall"
-            ${locked ? "disabled" : ""}
-            class="px-3 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isEq ? "bg-amber-600 text-white shadow-sm" : "bg-white hover:bg-amber-100 text-amber-900 border border-amber-300"}"
-          >
-            ${isEq ? "✓ 已裝備（點擊卸下）" : "裝備七龍珠"}
-          </button>
+          <div class="flex flex-col gap-1.5">
+            ${castleWeapons.map((w) => {
+              const isEq = equipped?.id === w.id;
+              let statusText = "";
+              if (w.id === "dragon_balls") {
+                statusText = isEq ? (dragonBallUsed ? "（本場已發動復活）" : "（待觸發滿血復活）") : "";
+              } else if (w.id === "invisible_spray") {
+                statusText = sprayUsedFloor
+                  ? `（第 ${curFloor} 層已發動 MISS）`
+                  : floorFirstHitTaken
+                    ? `（第 ${curFloor} 層首擊已過・下層生效）`
+                    : (isEq ? `（第 ${curFloor} 層首擊必定 MISS）` : "");
+              }
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-black text-amber-950">${w.icon} ${escapeHtml(w.name)} ${escapeHtml(statusText)}</div>
+                    <div class="text-[10px] text-amber-800 font-semibold">${w.id === "dragon_balls" ? "每場戰鬥限一次：首位倒下角色無條件滿血復活" : "每樓層限一次：魔王第一擊必定 MISS（跨日不重置）"}</div>
+                  </div>
+                  <button
+                    type="button"
+                    data-castle-weapon-id="${w.id}"
+                    ${locked ? "disabled" : ""}
+                    class="castle-weapon-toggle-btn px-3 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0 ${isEq ? "bg-amber-600 text-white shadow-sm" : "bg-white hover:bg-amber-100 text-amber-900 border border-amber-300"}"
+                  >
+                    ${isEq ? "✓ 已裝備（點擊卸下）" : `裝備${escapeHtml(w.name)}`}
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
         </div>
       `;
-      bar.querySelector("#btnToggleCastleDragonBall")?.addEventListener("click", () => {
-        if (isCastleRunLockedForEditing()) return;
-        if (typeof equipTeamWeapon === "function") {
-          equipTeamWeapon("castle", isEq ? null : "dragon_balls");
-        }
+      bar.querySelectorAll(".castle-weapon-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isCastleRunLockedForEditing()) return;
+          const wid = btn.dataset.castleWeaponId;
+          const isEq = equipped?.id === wid;
+          if (typeof equipTeamWeapon === "function") {
+            equipTeamWeapon("castle", isEq ? null : wid);
+          }
+        });
       });
     }
 
@@ -10033,6 +10099,36 @@ async function fetchCellPortraitImage() {
         hasDoubleStrike: false,
         hasFirstAttackShield: false,
         matchCard: (c) => c?.rarity === "UR" && (Number(c?.affection) || 0) >= 700
+      },
+      {
+        id: "gold_cloth",
+        name: "黃金聖衣",
+        icon: "👑",
+        mode: "crossover",
+        modeLabel: "僅限跨作品亂鬥",
+        materialCost: 10,
+        targetCount: 1,
+        reqLabel: "已持有道具與武器庫的任一項裝備",
+        reqSuffix: "",
+        effectText: "僅能在跨作品亂鬥裝備。我方角色的 HP +100（起始與上限皆提升為 600）。",
+        hasDoubleStrike: false,
+        hasFirstAttackShield: false,
+        getProgress: () => getOwnedWeaponSet().size,
+        matchCard: () => false
+      },
+      {
+        id: "invisible_spray",
+        name: "透明人間噴霧",
+        icon: "💨",
+        mode: "castle",
+        modeLabel: "僅限無限城",
+        materialCost: 10,
+        targetCount: 20,
+        reqLabel: "持有 20 個喜愛值在 100 (含)以下的角色",
+        effectText: "僅能在無限城裝備。整隊共用，每個樓層的魔王的第一擊必定 MISS（每樓層限一次，即使分好幾天打完也僅對第一天的第一擊有效）。",
+        hasDoubleStrike: false,
+        hasFirstAttackShield: false,
+        matchCard: (c) => (Number(c?.affection) || 0) <= 100
       }
     ];
 
@@ -10040,6 +10136,7 @@ async function fetchCellPortraitImage() {
       if (mode === "raid") return "討伐戰";
       if (mode === "cell") return "賽魯遊戲";
       if (mode === "castle") return "無限城";
+      if (mode === "crossover") return "跨作品亂鬥";
       return "指定戰場";
     }
 
@@ -10067,6 +10164,10 @@ async function fetchCellPortraitImage() {
       if (!castleDef || castleDef.mode !== "castle" || !owned.has(castleDef.id)) {
         player.equippedCastleWeapon = null;
       }
+      const crossoverDef = getWeaponDef(player.equippedCrossoverWeapon);
+      if (!crossoverDef || crossoverDef.mode !== "crossover" || !owned.has(crossoverDef.id)) {
+        player.equippedCrossoverWeapon = null;
+      }
     }
 
     function getEquippedRaidWeaponDef() {
@@ -10084,7 +10185,15 @@ async function fetchCellPortraitImage() {
       return getWeaponDef(player.equippedCastleWeapon);
     }
 
+    function getEquippedCrossoverWeaponDef() {
+      sanitizeEquippedWeapons();
+      return getWeaponDef(player.equippedCrossoverWeapon);
+    }
+
     function getWeaponProgressCount(weapon) {
+      if (typeof weapon?.getProgress === "function") {
+        return Number(weapon.getProgress()) || 0;
+      }
       const cards = getOwnedCardsArray();
       if (typeof honorUniqueCharacterCount === "function") {
         return honorUniqueCharacterCount(cards, weapon.matchCard);
@@ -10116,11 +10225,14 @@ async function fetchCellPortraitImage() {
         player.equippedCellWeapon = weaponIdOrNull || null;
       } else if (mode === "castle") {
         player.equippedCastleWeapon = weaponIdOrNull || null;
+      } else if (mode === "crossover") {
+        player.equippedCrossoverWeapon = weaponIdOrNull || null;
       }
       savePlayerState(player);
       renderArsenalUI();
       if (typeof renderCellGameUI === "function") renderCellGameUI();
       if (typeof renderInfiniteCastleUI === "function") renderInfiniteCastleUI();
+      if (typeof renderCrossoverUI === "function") renderCrossoverUI();
       if (typeof window.refreshRaidWeaponBar === "function") window.refreshRaidWeaponBar();
       return true;
     }
@@ -10156,6 +10268,8 @@ async function fetchCellPortraitImage() {
         player.equippedCellWeapon = def.id;
       } else if (def.mode === "castle" && !player.equippedCastleWeapon) {
         player.equippedCastleWeapon = def.id;
+      } else if (def.mode === "crossover" && !player.equippedCrossoverWeapon) {
+        player.equippedCrossoverWeapon = def.id;
       }
 
       savePlayerState(player);
@@ -10164,6 +10278,7 @@ async function fetchCellPortraitImage() {
       renderSupplyHallUI();
       if (typeof renderCellGameUI === "function") renderCellGameUI();
       if (typeof renderInfiniteCastleUI === "function") renderInfiniteCastleUI();
+      if (typeof renderCrossoverUI === "function") renderCrossoverUI();
       if (typeof window.refreshRaidWeaponBar === "function") window.refreshRaidWeaponBar();
 
       const modeName = getWeaponModeDisplayName(def.mode);
@@ -10171,7 +10286,7 @@ async function fetchCellPortraitImage() {
       showBanner({
         type: "reward",
         title: "取得新團隊武器！",
-        text: `消耗 ${def.materialCost} 素材換取了「${def.name}」，可於${modeName}整隊裝備使用！`
+        text: `消耗 ${def.materialCost} 素材換取了「${def.name}」，可於${modeName}裝備使用！`
       });
     }
 
@@ -10195,7 +10310,8 @@ async function fetchCellPortraitImage() {
         const isEquipped =
           (w.mode === "raid" && player.equippedRaidWeapon === w.id) ||
           (w.mode === "cell" && player.equippedCellWeapon === w.id) ||
-          (w.mode === "castle" && player.equippedCastleWeapon === w.id);
+          (w.mode === "castle" && player.equippedCastleWeapon === w.id) ||
+          (w.mode === "crossover" && player.equippedCrossoverWeapon === w.id);
         const modeName = getWeaponModeDisplayName(w.mode);
 
         let actionHtml = "";
@@ -10242,7 +10358,12 @@ async function fetchCellPortraitImage() {
         const badgeClass =
           w.mode === "raid"
             ? "bg-rose-100 text-rose-800"
-            : (w.mode === "cell" ? "bg-amber-100 text-amber-900" : "bg-indigo-100 text-indigo-900");
+            : w.mode === "cell"
+              ? "bg-amber-100 text-amber-900"
+              : w.mode === "crossover"
+                ? "bg-yellow-100 text-yellow-900"
+                : "bg-indigo-100 text-indigo-900";
+        const reqSuffix = typeof w.reqSuffix === "string" ? w.reqSuffix : "（不重複角色）";
 
         return `
           <div class="rounded-2xl border-2 ${isEquipped ? "border-indigo-500 bg-indigo-50/25" : (isOwned ? "border-emerald-300 bg-white" : "border-stone-200 bg-white")} p-4 shadow-sm flex flex-col justify-between gap-3">
@@ -10270,7 +10391,7 @@ async function fetchCellPortraitImage() {
 
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-[11px] font-bold">
-                  <span class="${reqMet ? "text-emerald-700" : "text-stone-600"}">換取條件：${escapeHtml(w.reqLabel)}（不重複角色）</span>
+                  <span class="${reqMet ? "text-emerald-700" : "text-stone-600"}">換取條件：${escapeHtml(w.reqLabel)}${escapeHtml(reqSuffix)}</span>
                   <span class="${reqMet ? "text-emerald-700" : "text-stone-700"} tabular-nums">${Math.min(progress, w.targetCount)} / ${w.targetCount}</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-stone-100 overflow-hidden">
@@ -11860,6 +11981,7 @@ const xbState = {
   enemyRawChar: null,
   enemyIsRandom: false,
   playerHp: 500,
+  playerMaxHp: 500,
   enemyHp: 500,
   round: 1,
   playerHand: [], // [{ id, sym, kept }]
@@ -12040,6 +12162,11 @@ function prepareXbRoundStart() {
   }
 }
 
+function getCrossoverPlayerMaxHp() {
+  const eq = typeof getEquippedCrossoverWeaponDef === "function" ? getEquippedCrossoverWeaponDef() : null;
+  return 500 + (eq?.id === "gold_cloth" ? 100 : 0);
+}
+
 async function startCrossoverBattle() {
   clearXbTimers();
   xbState.startError = null;
@@ -12051,8 +12178,9 @@ async function startCrossoverBattle() {
   xbState.roundLog = [];
   xbState.winner = null;
 
+  const pMaxHp = getCrossoverPlayerMaxHp();
   const pMeta = findCrossoverFixedChar(xbState.selectedPlayerId);
-  xbState.playerFighter = { ...pMeta };
+  xbState.playerFighter = { ...pMeta, hp: pMaxHp };
 
   if (xbState.selectedEnemyId === CROSSOVER_RANDOM_ENEMY_ID) {
     xbState.phase = "loading_enemy";
@@ -12091,7 +12219,8 @@ async function startCrossoverBattle() {
     xbState.enemyFighter = { ...eMeta };
   }
 
-  xbState.playerHp = 500;
+  xbState.playerMaxHp = pMaxHp;
+  xbState.playerHp = pMaxHp;
   xbState.enemyHp = 500;
   xbState.round = 1;
   xbState.playerHand = [];
@@ -12233,7 +12362,7 @@ function finishCrossoverMatch(winner, meta = {}) {
     }
     if (winner === "player") {
       if (!player.honorStats || typeof player.honorStats !== "object") player.honorStats = {};
-      if (xbState.playerHp === 500 && !player.honorStats.crossoverPerfectDefenseWin) {
+      if (xbState.playerHp === (Number(xbState.playerMaxHp) || 500) && !player.honorStats.crossoverPerfectDefenseWin) {
         player.honorStats.crossoverPerfectDefenseWin = true;
         stateChanged = true;
       }
@@ -12496,13 +12625,45 @@ function renderCrossoverUI() {
         </div>
       </div>
 
+      <!-- 跨作品亂鬥專用裝備列 -->
+      ${(() => {
+        const ownedW = typeof getOwnedWeaponSet === "function" ? getOwnedWeaponSet() : new Set();
+        const hasGoldCloth = ownedW.has("gold_cloth");
+        const eqCross = typeof getEquippedCrossoverWeaponDef === "function" ? getEquippedCrossoverWeaponDef() : null;
+        const isEq = eqCross?.id === "gold_cloth";
+        if (!hasGoldCloth) {
+          return `
+            <div class="rounded-2xl border border-yellow-200 bg-yellow-50/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-yellow-950">👑 跨作品亂鬥裝備：尚未取得「黃金聖衣」</span>
+              <span class="text-[11px] font-semibold text-yellow-800">可於「補給室 → 素材兌換區 → 道具與武器庫」滿足條件換取（我方角色 HP +100）</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-2xl border-2 ${isEq ? "border-yellow-500 bg-yellow-50" : "border-yellow-200 bg-white"} px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <div class="font-black text-yellow-950">👑 跨作品亂鬥裝備：黃金聖衣 ${isEq ? "（生效中：我方 HP 600）" : "（未裝備：我方 HP 500）"}</div>
+              <div class="text-[11px] text-yellow-800 font-semibold">裝備後我方角色的起始與最大 HP +100。</div>
+            </div>
+            <button
+              type="button"
+              id="btnToggleCrossoverGoldCloth"
+              ${isLoading ? "disabled" : ""}
+              class="px-3.5 py-1.5 rounded-xl text-xs font-black transition cursor-pointer disabled:opacity-50 ${isEq ? "bg-yellow-500 hover:bg-yellow-400 text-stone-950 shadow-sm" : "bg-white hover:bg-yellow-100 text-yellow-900 border border-yellow-400"}"
+            >
+              ${isEq ? "✓ 已裝備（點擊卸下）" : "裝備黃金聖衣"}
+            </button>
+          </div>
+        `;
+      })()}
+
       <!-- 對決預覽與開始按鈕 -->
       <div class="rounded-2xl border-2 border-stone-200 bg-white p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <img src="${escapeHtml(pSel.img)}" alt="${escapeHtml(pSel.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(pSel.fallbackImg)}';" class="w-12 h-16 rounded-xl object-cover object-top border-2 border-sky-400 bg-slate-900" />
           <div class="text-xs font-bold leading-snug">
             <div class="text-sky-800 font-black">${escapeHtml(pSel.name)}（${escapeHtml(pSel.work)}）</div>
-            <div class="text-stone-500">絕招：${escapeHtml(pSel.ult)}</div>
+            <div class="text-stone-500">絕招：${escapeHtml(pSel.ult)}｜HP ${getCrossoverPlayerMaxHp()}</div>
           </div>
         </div>
 
@@ -12544,6 +12705,12 @@ function renderCrossoverUI() {
         renderCrossoverUI();
       });
     });
+    document.getElementById("btnToggleCrossoverGoldCloth")?.addEventListener("click", () => {
+      const eq = typeof getEquippedCrossoverWeaponDef === "function" ? getEquippedCrossoverWeaponDef() : null;
+      if (typeof equipTeamWeapon === "function") {
+        equipTeamWeapon("crossover", eq?.id === "gold_cloth" ? null : "gold_cloth");
+      }
+    });
     document.getElementById("btnCrossoverStart")?.addEventListener("click", startCrossoverBattle);
     return;
   }
@@ -12551,6 +12718,7 @@ function renderCrossoverUI() {
   // ---- 對戰畫面（依附圖配置） ----
   const p = xbState.playerFighter;
   const e = xbState.enemyFighter;
+  const pMaxHp = Math.max(1, Number(xbState.playerMaxHp) || 500);
   const playerFirst = isPlayerFirstInXbRound(xbState.round);
   const actor = xbState.stageActor || {
     side: "player",
@@ -12563,7 +12731,7 @@ function renderCrossoverUI() {
     dmgText: ""
   };
   const showEnemySlots = !playerFirst || xbState.phase === "resolving" || xbState.phase === "round_end" || xbState.phase === "finished";
-  const pHpPct = Math.max(0, Math.min(100, (xbState.playerHp / 500) * 100));
+  const pHpPct = Math.max(0, Math.min(100, (xbState.playerHp / pMaxHp) * 100));
   const eHpPct = Math.max(0, Math.min(100, (xbState.enemyHp / 500) * 100));
   const actorBorder = actor.kind === "ko"
     ? "border-red-500 bg-gradient-to-br from-red-50 via-stone-100 to-rose-100"
@@ -12666,7 +12834,7 @@ function renderCrossoverUI() {
           <div class="text-center leading-tight">
             <div class="text-[10px] font-bold text-stone-500">${escapeHtml(p.work)}</div>
             <div class="text-sm font-black text-stone-900">${escapeHtml(p.name)}</div>
-            <div class="text-[10px] font-bold text-sky-800 mt-0.5">ATK ${p.atk}</div>
+            <div class="text-[10px] font-bold text-sky-800 mt-0.5">ATK ${p.atk}${pMaxHp > 500 ? "・👑 聖衣" : ""}</div>
           </div>
         </div>
 
@@ -12726,7 +12894,7 @@ function renderCrossoverUI() {
         <div class="space-y-1">
           <div class="flex items-center justify-between text-xs font-black text-sky-900">
             <span>HP</span>
-            <span>${xbState.playerHp} / 500</span>
+            <span>${xbState.playerHp} / ${pMaxHp}</span>
           </div>
           <div class="h-4 rounded-full bg-stone-200 border border-stone-300 overflow-hidden shadow-inner">
             <div class="xb-hp-bar h-full rounded-full ${pHpPct > 40 ? "bg-gradient-to-r from-sky-500 to-emerald-500" : "bg-gradient-to-r from-rose-600 to-amber-500"}" style="width:${pHpPct}%"></div>
