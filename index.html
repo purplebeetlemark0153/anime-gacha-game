@@ -655,6 +655,42 @@
       transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes dbzRingPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.35); }
+      50% { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 28px rgba(250, 204, 21, 0.85), inset 0 0 16px rgba(250, 204, 21, 0.45); }
+    }
+    .dbz-clash-ring {
+      animation: dbzRingPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes dbzClashFlash {
+      0% { opacity: 0.95; transform: translateY(-50%) scaleY(2.2); }
+      100% { opacity: 0; transform: translateY(-50%) scaleY(0.4); }
+    }
+    .dbz-beam-flash {
+      animation: dbzClashFlash 0.34s ease-out forwards;
+    }
+    @keyframes dbzPopFade {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      35% { opacity: 1; transform: translate(-50%, -72%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -96%) scale(1); }
+    }
+    .dbz-judge-pop {
+      animation: dbzPopFade 0.58s ease-out forwards;
+    }
+    .dbz-track-bg {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(148, 163, 184, 0.08) 0px,
+          rgba(148, 163, 184, 0.08) 1px,
+          transparent 1px,
+          transparent 48px
+        ),
+        radial-gradient(circle at 16% 50%, rgba(56, 189, 248, 0.28), transparent 36%),
+        radial-gradient(circle at 88% 50%, rgba(244, 63, 94, 0.28), transparent 38%),
+        linear-gradient(135deg, #090d1e 0%, #17203f 48%, #261036 100%);
+    }
+
 
     @keyframes hitShake {
       0%, 100% { transform: translateX(0); }
@@ -2312,12 +2348,29 @@
       <div id="otakuApothecaryGameArea" class="space-y-4 text-sm text-stone-700"></div>
     </div>
 
-    <!-- 小遊戲 5：PK大戰（足球小將翼） -->
+    <!-- 小遊戲 5：龍珠對波戰（節奏反彈對波） -->
+    <div class="bg-stone-50/80 border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span id="otakuDbzLimitBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-900">無限遊玩 · 每日限領 1 次</span>
+          <h3 class="font-bold text-base sm:text-lg text-stone-900 mt-1">⑤ 龍珠對波戰</h3>
+          <p class="text-xs text-stone-500">
+            從下方 7 位七龍珠 Z 角色中選擇「我方」與「敵方」！敵方會依節奏發射 <strong>16 波氣功</strong>，看準進入左側光環的瞬間按下 <strong>空白鍵（SPACE）</strong> 或點擊 <strong>彈開／對波</strong>：失誤 <strong>0～1 次</strong>得<strong>必中 UR 卡</strong>；失誤 <strong>2～4 次</strong>得<strong>隨機卡（一般機率）</strong>；<strong>5 次以上</strong>無獎勵。（每日最多領取 1 次獎勵，領後仍可無限遊玩）
+          </p>
+        </div>
+        <button id="otakuDbzResetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer">
+          重置對波戰
+        </button>
+      </div>
+      <div id="otakuDbzGameArea" class="space-y-4 text-sm text-stone-700"></div>
+    </div>
+
+    <!-- 小遊戲 6：PK大戰（足球小將翼） -->
     <div class="bg-stone-50/80 border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span id="otakuPkLimitBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">無限遊玩 · 每日首次獲勝限領 1 次</span>
-          <h3 class="font-bold text-base sm:text-lg text-stone-900 mt-1">⑤ PK大戰（挑戰若林源三）</h3>
+          <h3 class="font-bold text-base sm:text-lg text-stone-900 mt-1">⑥ PK大戰（挑戰若林源三）</h3>
           <p class="text-xs text-stone-500">
             從下方 4 名角色中擇一（大空 翼／潔 世一／圓 堂守／青井 葦人），對決球門中央的「若林源三」！每球電腦會秘密鎖定 3 個相連空白格（不限直線），選定目標並按下 <strong>SHOOT!</strong>，共踢 3 球。0 勝無獎勵、1～2 勝送隨機卡（一般機率）、3 戰全勝必中 UR 卡！（每日僅限首次領到卡片的那一局，領獎後仍可無限遊玩）
           </p>
@@ -2329,12 +2382,12 @@
       <div id="otakuPkGameArea" class="space-y-4 text-sm text-stone-700"></div>
     </div>
 
-    <!-- 小遊戲 6：自選持有角色 vs 小傑 猜拳大對決 -->
+    <!-- 小遊戲 7：自選持有角色 vs 小傑 猜拳大對決 -->
     <div class="bg-stone-50/80 border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span id="otakuRpsLimitBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">無限遊玩 · 每日首次獲勝限領 1 次</span>
-          <h3 class="font-bold text-base sm:text-lg text-stone-900 mt-1">⑥ 猜拳大對決（自選持有角色 vs 小傑）</h3>
+          <h3 class="font-bold text-base sm:text-lg text-stone-900 mt-1">⑦ 猜拳大對決（自選持有角色 vs 小傑）</h3>
           <p class="text-xs text-stone-500">
             從你持有的卡牌中任選一位角色，與電腦操縱的「小傑」進行猜拳對決！平手重出、輸一次即結束（最多連贏 5 場）。1～2 勝送隨機卡（一般機率）、3～4 勝送隨機卡（SR 95%／UR 5%）、5 勝必中 UR 卡！（每日僅限首次獲勝的那一局領取 1 次卡片獎勵，之後仍可無限遊玩但不再領獎）
           </p>
@@ -2856,7 +2909,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800 mb-1">
-              成就與稱號殿堂・全 74 項
+              成就與稱號殿堂・全 82 項
             </span>
             <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-stone-900">
               榮譽榜
@@ -3748,7 +3801,8 @@ async function fetchCellPortraitImage() {
           rpsFiveWinStreak: false,
           crossoverPerfectDefenseWin: false,
           crossoverOneShotUltWin: false,
-          crossoverClutchLowHpWin: false
+          crossoverClutchLowHpWin: false,
+          dbzBeamPerfectClear: false
         },
         supplyStats: {
           firstLoginDone: true,
@@ -3770,6 +3824,7 @@ async function fetchCellPortraitImage() {
         otakuPkRewardDate: null,
         otakuRpsRewardDate: null,
         otakuApothecaryRewardDate: null,
+        otakuDbzBeamRewardDate: null,
         cellBestDamage: 0,
         cellClaimedMilestones: [],
         raidClearedBossIds: [],
@@ -3878,6 +3933,7 @@ async function fetchCellPortraitImage() {
             otakuPkRewardDate: typeof parsed.otakuPkRewardDate === "string" ? parsed.otakuPkRewardDate : null,
             otakuRpsRewardDate: typeof parsed.otakuRpsRewardDate === "string" ? parsed.otakuRpsRewardDate : null,
             otakuApothecaryRewardDate: typeof parsed.otakuApothecaryRewardDate === "string" ? parsed.otakuApothecaryRewardDate : null,
+            otakuDbzBeamRewardDate: typeof parsed.otakuDbzBeamRewardDate === "string" ? parsed.otakuDbzBeamRewardDate : null,
             cellClaimedMilestones: Array.isArray(parsed.cellClaimedMilestones) ? parsed.cellClaimedMilestones : [],
             raidClearedBossIds: Array.isArray(parsed.raidClearedBossIds) ? parsed.raidClearedBossIds : [],
             ownedWeapons: Array.isArray(parsed.ownedWeapons) ? Array.from(new Set(parsed.ownedWeapons)) : [],
@@ -8067,7 +8123,7 @@ async function fetchCellPortraitImage() {
       const titles = Array.isArray(player.unlockedTitles) ? player.unlockedTitles : [];
 
       if (titles.length === 0) {
-        countHint.textContent = "已解鎖 0 / 74 個稱號";
+        countHint.textContent = "已解鎖 0 / 82 個稱號";
         titlesContainer.innerHTML = `<span class="text-xs text-stone-400 italic">尚未解鎖任何稱號 — 達成榮譽榜條件後將自動展示於此</span>`;
       } else {
         const eq = player.equippedTitle;
@@ -10518,7 +10574,7 @@ async function fetchCellPortraitImage() {
       switchSupplySubTab(supplySubTab);
     }
 
-    /* ================= 榮譽榜：全 74 項稱號判定、解鎖與佩戴 ================= */
+    /* ================= 榮譽榜：全 82 項稱號判定、解鎖與佩戴 ================= */
 /* ================= 榮譽榜 34 項稱號引擎（完整獨立模組） ================= */
 const HONOR_SERIES_ALIASES = {
   dragonBall: [
@@ -10635,6 +10691,12 @@ const HONOR_SERIES_ALIASES = {
   ],
   hajimeNoIppo: [
     "第一神拳", "はじめの一歩", "hajime no ippo", "fighting spirit"
+  ],
+  deathNote: [
+    "死亡筆記本", "死亡筆記", "デスノート", "death note"
+  ],
+  moriartyPatriot: [
+    "憂國的莫里亞蒂", "憂国のモリアーティ", "ゆうこくのもりあーてぃ", "moriarty the patriot", "yuukoku no moriarty"
   ]
 };
 
@@ -10685,6 +10747,9 @@ const HONOR_CHARACTER_ALIASES = {
   heijiHattori: ["服部平次", "はっとりへいじ", "heiji hattori"],
   hajimeKindaichi: ["金田一一", "きんだいちはじめ", "hajime kindaichi"],
   kyuRenjo: ["連城究", "れんじょうきゅう", "kyu renjo", "kyuu renjou", "キュウ", "q"],
+  lightYagami: ["夜神月", "奇樂", "やがみらいと", "キラ", "light yagami", "kira"],
+  yoichiTakatoo: ["高遠遙一", "高遠 遙一", "高遠遥一", "地獄傀儡師", "たかとうよういち", "yoichi takatoo", "youichi takatou", "hell's puppeteer"],
+  jamesMoriarty: ["詹姆斯·莫里亞蒂", "詹姆斯莫里亞蒂", "威廉·詹姆斯·莫里亞蒂", "威廉莫里亞蒂", "ウィリアム・ジェームズ・モリアーティ", "william james moriarty", "william moriarty", "james moriarty"],
 
   // 童年的哆啦A夢 & 兄妹聯攜
   doraemon: ["哆啦A夢", "多啦A夢", "ドラえもん", "doraemon"],
@@ -11270,6 +11335,48 @@ function buildHonorTitleList() {
     flagItem("t78", "絕對防禦", "跨作品亂鬥", "在跨作品亂鬥中獲勝且未受到任何傷害", stats.crossoverPerfectDefenseWin, "在跨作品亂鬥中以滿血（HP 500）獲勝"),
     flagItem("t79", "一發入魂", "跨作品亂鬥", "在跨作品亂鬥中於第一回合打出絕招並直接獲勝", stats.crossoverOneShotUltWin, "在跨作品亂鬥中第 1 回合施放絕招直接擊倒對手"),
     flagItem("t80", "絕體絕命", "跨作品亂鬥", "在跨作品亂鬥中獲勝，且獲勝時的HP為50或50以下", stats.crossoverClutchLowHpWin, "在跨作品亂鬥中以 HP 50 以下（含 50）獲勝"),
+    flagItem("t81", "氣功之王", "龍珠對波戰", "在龍珠對波戰中達成 0 失誤過關", stats.dbzBeamPerfectClear, "在龍珠對波戰中以 0 失誤完成 16 波對波"),
+    (() => {
+      const specs = [
+        {
+          label: "夜神月(奇樂)",
+          pred: (c) => Number(c?.charId) === 80 || (honorMatchesSeries(c, "deathNote") && honorMatchesCharacter(c, "lightYagami"))
+        },
+        {
+          label: "高遠遙一(地獄傀儡師)",
+          pred: (c) => Number(c?.charId) === 28269 || (honorMatchesSeries(c, "kindaichi") && honorMatchesCharacter(c, "yoichiTakatoo"))
+        },
+        {
+          label: "詹姆斯·莫里亞蒂",
+          pred: (c) => {
+            if (Number(c?.charId) === 151486) return true;
+            if (!honorMatchesSeries(c, "moriartyPatriot")) return false;
+            const joined = honorGetCardNames(c).join(" ").toLowerCase();
+            if (/(albert|louis|アルバート|ルイス)/i.test(joined)) return false;
+            return honorMatchesCharacter(c, "jamesMoriarty");
+          }
+        }
+      ];
+      const collected = [];
+      const missing = [];
+      specs.forEach((sp) => {
+        if (cards.some(sp.pred)) collected.push(sp.label);
+        else missing.push(sp.label);
+      });
+      const pct = Math.min(100, Math.round((collected.length / specs.length) * 100));
+      const unlocked = missing.length === 0;
+      return {
+        id: "t82",
+        name: "高智商罪犯",
+        category: "經典角色組合",
+        conditionText: "收集到死亡筆記本的夜神月(奇樂)，以及金田一少年之事件簿系列作品的高遠遙一(地獄傀儡師)，以及憂國的莫里亞蒂的詹姆斯·莫里亞蒂",
+        unlocked,
+        progressText: unlocked
+          ? `已收集 ${collected.join("、")}（100%）`
+          : `已收集 ${collected.length > 0 ? collected.join("、") : "無"}，尚缺 ${missing.join("、")}（${pct}%）`,
+        pct
+      };
+    })(),
     countItem("t10", "Z戰士", "七龍珠系列", "收集到 20 個不重複的七龍珠系列作品的卡片", 20, (c) => honorMatchesSeries(c, "dragonBall")),
     rosterItem("t11", "超級賽亞人", "七龍珠系列", "收集到七龍珠系列作品的孫悟空、孫悟飯、孫悟天、達爾/貝吉塔、特南克斯、小芳/芳", "dragonBall", [
       { key: "goku", label: "孫悟空" }, { key: "gohan", label: "孫悟飯" }, { key: "goten", label: "孫悟天" },
@@ -13057,6 +13164,36 @@ function initCrossoverBrawl() {
       rewardNote: "",
       rewardTier: null // "ur" | "normal" | "none"
     },
+    dbz: {
+      phase: "ready", // ready | countdown | playing | finished
+      pickTarget: "player", // player | enemy
+      selectedPlayerId: "goku",
+      selectedEnemyId: "frieza",
+      totalNotes: 16,
+      spawnedCount: 0,
+      resolvedCount: 0,
+      perfectCount: 0,
+      greatCount: 0,
+      missCount: 0,
+      combo: 0,
+      maxCombo: 0,
+      clashBalance: 50, // 0=enemy pushing player, 100=player overpowering enemy
+      countdownText: "",
+      lastJudge: null, // { text, cls, seq }
+      notes: [], // [{ id, kind: "normal"|"gold", spawnAt, hitAt, duration, state: "active"|"hit"|"miss", el }]
+      startAt: 0,
+      schedule: [],
+      rafId: null,
+      countdownTimerIds: [],
+      seq: 1,
+      isDrawingReward: false,
+      rewardError: null,
+      rewardSkippedDailyLimit: false,
+      rewardCard: null,
+      rewardRec: null,
+      rewardNote: "",
+      rewardTier: null // "ur" | "normal" | "none"
+    },
     pk: {
       phase: "aiming", // aiming | shooting | revealed | finished
       selectedStrikerId: "tsubasa",
@@ -13124,6 +13261,10 @@ function initCrossoverBrawl() {
     return player?.otakuApothecaryRewardDate === getTodayKey();
   }
 
+  function hasClaimedOtakuDbzRewardToday() {
+    return player?.otakuDbzBeamRewardDate === getTodayKey();
+  }
+
   function updateOtakuStatusBadges() {
     const coinBadge = document.getElementById("otakuDailyRewardBadge");
     if (coinBadge) {
@@ -13166,6 +13307,17 @@ function initCrossoverBrawl() {
       } else {
         apoBadge.textContent = "無限遊玩 · 每日限領 1 張";
         apoBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900";
+      }
+    }
+
+    const dbzBadge = document.getElementById("otakuDbzLimitBadge");
+    if (dbzBadge) {
+      if (hasClaimedOtakuDbzRewardToday()) {
+        dbzBadge.textContent = "今日獎勵卡已領取（仍可無限遊玩）";
+        dbzBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-700";
+      } else {
+        dbzBadge.textContent = "無限遊玩 · 每日限領 1 次";
+        dbzBadge.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-900";
       }
     }
 
@@ -15484,9 +15636,796 @@ function initCrossoverBrawl() {
     });
   }
 
+  /* ---------------- ⑤ 龍珠對波戰（節奏反彈對波） ---------------- */
+  const DBZ_ROSTER = [
+    {
+      id: "goku",
+      charId: 246,
+      name: "悟空",
+      fullName: "孫悟空",
+      beamName: "龜派氣功",
+      color: "#38bdf8",
+      glow: "rgba(56,189,248,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/246-wsRRr6z1kii8.png",
+      fallback: createSvgDataUri("#0c4a6e", "#0284c7", "#fde047", "孫悟空", "七龍珠Z")
+    },
+    {
+      id: "vegeta",
+      charId: 913,
+      name: "達爾",
+      fullName: "ベジータ",
+      beamName: "終極閃光",
+      color: "#facc15",
+      glow: "rgba(250,204,21,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/b913-NIFkKazWM8VO.png",
+      fallback: createSvgDataUri("#1e3a8a", "#2563eb", "#fef08a", "達爾", "七龍珠Z")
+    },
+    {
+      id: "gohan",
+      charId: 2093,
+      name: "悟飯",
+      fullName: "孫悟飯",
+      beamName: "親子龜派氣功",
+      color: "#fbbf24",
+      glow: "rgba(251,191,36,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/b2093-kdFZhqcNSsqW.png",
+      fallback: createSvgDataUri("#7c2d12", "#d97706", "#fef08a", "孫悟飯", "七龍珠Z")
+    },
+    {
+      id: "piccolo",
+      charId: 914,
+      name: "比克",
+      fullName: "ピッコロ",
+      beamName: "魔貫光殺砲",
+      color: "#a855f7",
+      glow: "rgba(168,85,247,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/b914-KuS8AWjqBrqa.jpg",
+      fallback: createSvgDataUri("#14532d", "#581c87", "#d9f99d", "比克", "七龍珠Z")
+    },
+    {
+      id: "frieza",
+      charId: 3694,
+      name: "佛利沙",
+      fullName: "フリーザ",
+      beamName: "死亡光束",
+      color: "#f472b6",
+      glow: "rgba(244,114,182,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/b3694-bDfOdSSdFfPv.png",
+      fallback: createSvgDataUri("#581c87", "#be185d", "#fbcfe8", "佛利沙", "七龍珠Z")
+    },
+    {
+      id: "cell",
+      charId: 3908,
+      name: "賽魯",
+      fullName: "セル",
+      beamName: "太陽系龜派氣功",
+      color: "#4ade80",
+      glow: "rgba(74,222,128,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/3908.jpg",
+      fallback: createSvgDataUri("#14532d", "#15803d", "#bbf7d0", "賽魯", "七龍珠Z")
+    },
+    {
+      id: "buu",
+      charId: 1012,
+      name: "普烏",
+      fullName: "魔人ブウ",
+      beamName: "星球毀滅彈",
+      color: "#fb7185",
+      glow: "rgba(251,113,133,0.85)",
+      img: "https://s4.anilist.co/file/anilistcdn/character/large/1012.jpg",
+      fallback: createSvgDataUri("#831843", "#e11d48", "#fecdd3", "普烏", "七龍珠Z")
+    }
+  ];
+
+  const DBZ_TOTAL_NOTES = 16;
+  const DBZ_MAX_NORMAL_MISS = 4; // X = 4: 0~1 UR, 2~4 normal, 5+ none
+  const DBZ_PERFECT_MS = 105;
+  const DBZ_GREAT_MS = 210;
+  const DBZ_RING_PCT = 16;
+  const DBZ_SPAWN_PCT = 93;
+
+  function getDbzFighter(id) {
+    return DBZ_ROSTER.find((c) => c.id === id) || DBZ_ROSTER[0];
+  }
+
+  function clearDbzLoops() {
+    const dbz = otakuState.dbz;
+    if (dbz.rafId) {
+      cancelAnimationFrame(dbz.rafId);
+      dbz.rafId = null;
+    }
+    if (Array.isArray(dbz.countdownTimerIds)) {
+      dbz.countdownTimerIds.forEach((tid) => clearTimeout(tid));
+      dbz.countdownTimerIds = [];
+    }
+  }
+
+  function playDbzTone(freq, duration = 0.08, type = "sine", vol = 0.06) {
+    try {
+      if (player?.soundEnabled === false) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!window.__dbzAudioCtx) window.__dbzAudioCtx = new AC();
+      const ctx = window.__dbzAudioCtx;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function buildDbzWaveSchedule() {
+    // 16 波有節奏的對波譜面（漸進加速：熱身 -> 連擊 -> 黃金必殺撞波）
+    const specs = [
+      { gap: 1150, dur: 1450, kind: "normal" },
+      { gap: 980,  dur: 1450, kind: "normal" },
+      { gap: 980,  dur: 1400, kind: "normal" },
+      { gap: 920,  dur: 1380, kind: "gold" },
+      { gap: 1050, dur: 1320, kind: "normal" },
+      { gap: 820,  dur: 1300, kind: "normal" },
+      { gap: 820,  dur: 1280, kind: "normal" },
+      { gap: 900,  dur: 1250, kind: "gold" },
+      { gap: 1000, dur: 1200, kind: "normal" },
+      { gap: 760,  dur: 1180, kind: "normal" },
+      { gap: 760,  dur: 1160, kind: "gold" },
+      { gap: 900,  dur: 1120, kind: "normal" },
+      { gap: 700,  dur: 1100, kind: "normal" },
+      { gap: 700,  dur: 1080, kind: "normal" },
+      { gap: 740,  dur: 1060, kind: "gold" },
+      { gap: 860,  dur: 1020, kind: "gold" }
+    ];
+    let t = 550;
+    return specs.map((sp, i) => {
+      t += sp.gap;
+      return {
+        id: i + 1,
+        kind: sp.kind,
+        spawnAt: t - sp.dur + 1100,
+        hitAt: t + 1100,
+        duration: sp.dur,
+        state: "pending",
+        el: null
+      };
+    });
+  }
+
+  function showDbzJudge(text, colorCls) {
+    const layer = document.getElementById("dbzJudgeLayer");
+    if (!layer) return;
+    const el = document.createElement("div");
+    el.className = `dbz-judge-pop absolute font-black text-base sm:text-xl tracking-wide drop-shadow pointer-events-none whitespace-nowrap ${colorCls}`;
+    el.style.left = `${DBZ_RING_PCT + 6}%`;
+    el.style.top = "38%";
+    el.textContent = text;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 600);
+  }
+
+  function triggerDbzBeamFlash(isGold) {
+    const lane = document.getElementById("dbzTrackLane");
+    if (!lane) return;
+    const pFighter = getDbzFighter(otakuState.dbz.selectedPlayerId);
+    const beam = document.createElement("div");
+    beam.className = "dbz-beam-flash absolute top-1/2 pointer-events-none rounded-full";
+    beam.style.left = `${DBZ_RING_PCT}%`;
+    beam.style.right = "4%";
+    beam.style.height = isGold ? "26px" : "14px";
+    beam.style.background = isGold
+      ? "linear-gradient(90deg, #fef08a, #f59e0b, #fff)"
+      : `linear-gradient(90deg, ${pFighter.color}, #e0f2fe, transparent)`;
+    beam.style.boxShadow = isGold ? "0 0 24px #fbbf24" : `0 0 16px ${pFighter.glow}`;
+    lane.appendChild(beam);
+    setTimeout(() => beam.remove(), 360);
+  }
+
+  function updateDbzLiveHud() {
+    const dbz = otakuState.dbz;
+    const progEl = document.getElementById("dbzLiveProgress");
+    const missEl = document.getElementById("dbzLiveMiss");
+    const comboEl = document.getElementById("dbzLiveCombo");
+    const barEl = document.getElementById("dbzClashBarFill");
+    if (progEl) progEl.textContent = `${dbz.resolvedCount} / ${dbz.totalNotes}`;
+    if (missEl) {
+      missEl.textContent = `${dbz.missCount} 次`;
+      missEl.className = dbz.missCount <= 1
+        ? "font-black text-amber-300"
+        : dbz.missCount <= DBZ_MAX_NORMAL_MISS
+          ? "font-black text-cyan-300"
+          : "font-black text-rose-400";
+    }
+    if (comboEl) comboEl.textContent = `${dbz.combo} COMBO`;
+    if (barEl) barEl.style.width = `${Math.max(8, Math.min(96, dbz.clashBalance))}%`;
+  }
+
+  function resolveDbzRewardTier(missCount) {
+    if (missCount <= 1) return "ur";
+    if (missCount <= DBZ_MAX_NORMAL_MISS) return "normal";
+    return "none";
+  }
+
+  async function claimDbzBeamReward() {
+    const dbz = otakuState.dbz;
+    if (dbz.phase !== "finished" || dbz.isDrawingReward || dbz.rewardCard) return;
+    const tier = dbz.rewardTier || resolveDbzRewardTier(dbz.missCount);
+    if (tier === "none") return;
+
+    if (hasClaimedOtakuDbzRewardToday()) {
+      dbz.rewardSkippedDailyLimit = true;
+      dbz.rewardNote = "今日已領取過龍珠對波戰獎勵卡（每日限領 1 次，仍可無限遊玩）。";
+      renderDbzGame();
+      return;
+    }
+
+    dbz.isDrawingReward = true;
+    dbz.rewardError = null;
+    dbz.rewardSkippedDailyLimit = false;
+    renderDbzGame();
+
+    try {
+      const drawnList = await drawRawCharactersFromAniList(1);
+      const raw = drawnList?.[0];
+      if (!raw) throw new Error("暫時無法連線請重新連線");
+      const baseCard = buildBaseCardFromAniList(raw);
+      const rarity = tier === "ur" ? "UR" : rollRarity();
+      const card = applyRarityToCard(baseCard, rarity);
+      const rec = recordDrawnCardToCollection(card);
+
+      player.otakuDbzBeamRewardDate = getTodayKey();
+      player.totalPulls = (Number(player.totalPulls) || 0) + 1;
+      dbz.rewardCard = card;
+      dbz.rewardRec = rec;
+      dbz.isDrawingReward = false;
+      dbz.rewardNote = rec?.dismantled
+        ? `已持有相同稀有度卡片，自動分解為 +${rec.materialsGained} 個突破素材！（今日獎勵已領取）`
+        : tier === "ur"
+          ? `失誤 ${dbz.missCount} 次以神級反應通關！獲得必中 UR 卡「${card.name}」（今日獎勵已領取）！`
+          : `失誤 ${dbz.missCount} 次成功通關！獲得「${card.name}（${rarity}）」（今日獎勵已領取）！`;
+
+      savePlayerState(player);
+      updateHud();
+      updateOtakuStatusBadges();
+      if (typeof evaluateHonorTitles === "function") evaluateHonorTitles({ notifyNew: true });
+      if (typeof playGameSfx === "function") {
+        playGameSfx(rarity === "UR" ? "gacha_ur" : rarity === "SR" ? "gacha_sr" : "reward");
+      }
+      renderDbzGame();
+      if (typeof openCardRewardModal === "function") {
+        openCardRewardModal(card, {
+          badge: tier === "ur" ? "⚡ 龍珠對波戰・必中 UR" : "⚡ 龍珠對波戰・通關獎勵",
+          title: `獲得「${card.name}（${rarity}）」！`,
+          note: dbz.rewardNote
+        });
+      }
+    } catch (_) {
+      dbz.isDrawingReward = false;
+      dbz.rewardError = "暫時無法連線請重新連線";
+      renderDbzGame();
+      if (typeof showBanner === "function") {
+        showBanner({
+          type: "warn",
+          title: "暫時無法連線請重新連線",
+          text: "無法連線到 AniList 抽取龍珠對波戰獎勵卡，請點擊按鈕重試（今日領獎資格已保留）。"
+        });
+      }
+    }
+  }
+
+  function finishDbzGame() {
+    clearDbzLoops();
+    const dbz = otakuState.dbz;
+    dbz.phase = "finished";
+    dbz.notes = [];
+    dbz.rewardTier = resolveDbzRewardTier(dbz.missCount);
+
+    onOtakuGamePlayed();
+    if (dbz.missCount === 0 && typeof player !== "undefined") {
+      player.honorStats = player.honorStats || {};
+      if (!player.honorStats.dbzBeamPerfectClear) {
+        player.honorStats.dbzBeamPerfectClear = true;
+        savePlayerState(player);
+      }
+    }
+    if (typeof evaluateHonorTitles === "function") evaluateHonorTitles({ notifyNew: true });
+    updateOtakuStatusBadges();
+    renderDbzGame();
+
+    if (dbz.rewardTier !== "none") {
+      if (typeof playGameSfx === "function") playGameSfx("victory");
+      if (hasClaimedOtakuDbzRewardToday()) {
+        dbz.rewardSkippedDailyLimit = true;
+        dbz.rewardNote = "今日已領取過龍珠對波戰獎勵卡（每日限領 1 次，仍可無限遊玩）。";
+        renderDbzGame();
+      } else {
+        claimDbzBeamReward();
+      }
+    } else if (typeof playGameSfx === "function") {
+      playGameSfx("defeat");
+    }
+  }
+
+  function handleDbzStrike() {
+    const dbz = otakuState.dbz;
+    if (dbz.phase !== "playing") return;
+    const now = performance.now() - dbz.startAt;
+    let best = null;
+    let bestAbs = Infinity;
+    for (const n of dbz.notes) {
+      if (n.state !== "active") continue;
+      const diff = Math.abs(now - n.hitAt);
+      if (diff <= DBZ_GREAT_MS && diff < bestAbs) {
+        bestAbs = diff;
+        best = n;
+      }
+    }
+    if (!best) {
+      showDbzJudge("空揮", "text-slate-300");
+      playDbzTone(180, 0.05, "triangle", 0.03);
+      return;
+    }
+
+    best.state = "hit";
+    best.el?.remove();
+    best.el = null;
+    dbz.resolvedCount += 1;
+    dbz.combo += 1;
+    if (dbz.combo > dbz.maxCombo) dbz.maxCombo = dbz.combo;
+    const isPerfect = bestAbs <= DBZ_PERFECT_MS;
+    if (isPerfect) dbz.perfectCount += 1;
+    else dbz.greatCount += 1;
+    dbz.clashBalance = Math.min(96, dbz.clashBalance + (best.kind === "gold" ? 9 : 6));
+
+    const pFighter = getDbzFighter(dbz.selectedPlayerId);
+    const label = best.kind === "gold"
+      ? (isPerfect ? `PERFECT！${pFighter.beamName}撞開！` : `GREAT！撞開！`)
+      : (isPerfect ? "PERFECT！彈開！" : "GREAT！彈開！");
+    showDbzJudge(label, isPerfect ? "text-amber-300" : "text-cyan-300");
+    triggerDbzBeamFlash(best.kind === "gold");
+    playDbzTone(best.kind === "gold" ? (isPerfect ? 660 : 560) : (isPerfect ? 520 : 440), best.kind === "gold" ? 0.14 : 0.09, best.kind === "gold" ? "sawtooth" : "triangle", 0.06);
+    updateDbzLiveHud();
+
+    const ring = document.getElementById("dbzPlayerPortraitBox");
+    if (ring) {
+      ring.classList.remove("animate-hit-shake");
+      void ring.offsetWidth;
+      ring.classList.add("animate-hit-shake");
+    }
+
+    if (dbz.resolvedCount >= dbz.totalNotes) {
+      setTimeout(() => {
+        if (otakuState.dbz.phase === "playing") finishDbzGame();
+      }, 360);
+    }
+  }
+
+  function stepDbzFrame() {
+    const dbz = otakuState.dbz;
+    if (dbz.phase !== "playing") return;
+    const lane = document.getElementById("dbzNotesLayer");
+    if (!lane) {
+      clearDbzLoops();
+      return;
+    }
+
+    const now = performance.now() - dbz.startAt;
+    const eFighter = getDbzFighter(dbz.selectedEnemyId);
+
+    for (const n of dbz.notes) {
+      if (n.state === "pending" && now >= n.spawnAt) {
+        n.state = "active";
+        dbz.spawnedCount += 1;
+        const orb = document.createElement("div");
+        const isGold = n.kind === "gold";
+        orb.className = "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full pointer-events-none flex items-center justify-center font-black text-[10px]";
+        orb.style.width = isGold ? "46px" : "34px";
+        orb.style.height = isGold ? "46px" : "34px";
+        orb.style.background = isGold
+          ? "radial-gradient(circle at 35% 35%, #fff, #fde047 50%, #ea580c 100%)"
+          : `radial-gradient(circle at 35% 35%, #fff, ${eFighter.color} 58%, #0f172a 100%)`;
+        orb.style.boxShadow = isGold
+          ? "0 0 22px #facc15, 0 0 38px rgba(250,204,21,0.75)"
+          : `0 0 18px ${eFighter.glow}`;
+        orb.style.border = isGold ? "2px solid #fef08a" : "2px solid rgba(255,255,255,0.85)";
+        orb.textContent = isGold ? "衝" : "氣";
+        orb.style.color = isGold ? "#7c2d12" : "#0f172a";
+        orb.style.left = `${DBZ_SPAWN_PCT}%`;
+        lane.appendChild(orb);
+        n.el = orb;
+        playDbzTone(isGold ? 290 : 220, 0.05, "square", 0.025);
+      }
+
+      if (n.state === "active" && n.el) {
+        const progress = (now - n.spawnAt) / n.duration;
+        const xPct = DBZ_SPAWN_PCT - progress * (DBZ_SPAWN_PCT - DBZ_RING_PCT);
+        n.el.style.left = `${xPct}%`;
+
+        if (now > n.hitAt + DBZ_GREAT_MS) {
+          n.state = "miss";
+          n.el.remove();
+          n.el = null;
+          dbz.resolvedCount += 1;
+          dbz.missCount += 1;
+          dbz.combo = 0;
+          dbz.clashBalance = Math.max(8, dbz.clashBalance - 12);
+          showDbzJudge("MISS！", "text-rose-400");
+          playDbzTone(115, 0.14, "sawtooth", 0.06);
+          updateDbzLiveHud();
+        }
+      }
+    }
+
+    if (dbz.resolvedCount >= dbz.totalNotes) {
+      setTimeout(() => {
+        if (otakuState.dbz.phase === "playing") finishDbzGame();
+      }, 360);
+      return;
+    }
+
+    dbz.rafId = requestAnimationFrame(stepDbzFrame);
+  }
+
+  function startDbzGame() {
+    clearDbzLoops();
+    const dbz = otakuState.dbz;
+    dbz.phase = "countdown";
+    dbz.spawnedCount = 0;
+    dbz.resolvedCount = 0;
+    dbz.perfectCount = 0;
+    dbz.greatCount = 0;
+    dbz.missCount = 0;
+    dbz.combo = 0;
+    dbz.maxCombo = 0;
+    dbz.clashBalance = 50;
+    dbz.notes = buildDbzWaveSchedule();
+    dbz.totalNotes = dbz.notes.length;
+    dbz.isDrawingReward = false;
+    dbz.rewardError = null;
+    dbz.rewardSkippedDailyLimit = false;
+    dbz.rewardCard = null;
+    dbz.rewardRec = null;
+    dbz.rewardNote = "";
+    dbz.rewardTier = null;
+    dbz.countdownText = "3";
+    playDbzTone(440, 0.08, "triangle", 0.05);
+    renderDbzGame();
+
+    dbz.countdownTimerIds.push(setTimeout(() => {
+      dbz.countdownText = "2";
+      playDbzTone(440, 0.08, "triangle", 0.05);
+      const cd = document.getElementById("dbzCountdownLabel");
+      if (cd) cd.textContent = "2";
+    }, 650));
+    dbz.countdownTimerIds.push(setTimeout(() => {
+      dbz.countdownText = "1";
+      playDbzTone(440, 0.08, "triangle", 0.05);
+      const cd = document.getElementById("dbzCountdownLabel");
+      if (cd) cd.textContent = "1";
+    }, 1300));
+    dbz.countdownTimerIds.push(setTimeout(() => {
+      dbz.countdownText = "接招！";
+      dbz.phase = "playing";
+      dbz.startAt = performance.now();
+      playDbzTone(784, 0.16, "triangle", 0.07);
+      renderDbzGame();
+      dbz.rafId = requestAnimationFrame(stepDbzFrame);
+    }, 1950));
+  }
+
+  function resetDbzGame() {
+    clearDbzLoops();
+    const dbz = otakuState.dbz;
+    dbz.phase = "ready";
+    dbz.notes = [];
+    dbz.resolvedCount = 0;
+    dbz.perfectCount = 0;
+    dbz.greatCount = 0;
+    dbz.missCount = 0;
+    dbz.combo = 0;
+    dbz.maxCombo = 0;
+    dbz.clashBalance = 50;
+    dbz.rewardError = null;
+    dbz.rewardSkippedDailyLimit = false;
+    dbz.rewardCard = null;
+    dbz.rewardRec = null;
+    dbz.rewardNote = "";
+    dbz.rewardTier = null;
+    renderDbzGame();
+  }
+
+  function renderDbzGame() {
+    const area = document.getElementById("otakuDbzGameArea");
+    if (!area) return;
+    const dbz = otakuState.dbz;
+    const pFighter = getDbzFighter(dbz.selectedPlayerId);
+    const eFighter = getDbzFighter(dbz.selectedEnemyId);
+    const isBusy = dbz.phase === "countdown" || dbz.phase === "playing";
+    const dailyClaimed = hasClaimedOtakuDbzRewardToday();
+
+    let centerContentHtml = "";
+    if (dbz.phase === "ready") {
+      centerContentHtml = `
+        <div class="text-center space-y-2.5 z-10 px-4">
+          <div class="text-xs font-extrabold tracking-widest text-amber-300 uppercase">BEAM CLASH RHYTHM</div>
+          <div class="font-serif-tc text-lg sm:text-xl font-black text-white">
+            ${escapeHtml(pFighter.name)}「${escapeHtml(pFighter.beamName)}」VS ${escapeHtml(eFighter.name)}「${escapeHtml(eFighter.beamName)}」
+          </div>
+          <div class="text-[11px] text-slate-200">
+            敵方氣功球從右側飛向左側光環，準時按 <strong class="text-amber-300">空白鍵 / 點擊反彈鈕</strong> 彈開或撞開！（金球為必殺波）
+          </div>
+          <button
+            type="button"
+            id="btnDbzStart"
+            class="mt-1 px-7 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-110 text-stone-950 font-black text-sm sm:text-base shadow-lg cursor-pointer transition"
+          >
+            ⚡ 開始對波！
+          </button>
+        </div>
+      `;
+    } else if (dbz.phase === "countdown") {
+      centerContentHtml = `
+        <div class="text-center z-10 space-y-1">
+          <div class="text-xs font-bold text-amber-200">準備接招！</div>
+          <div id="dbzCountdownLabel" class="font-serif-tc text-5xl sm:text-6xl font-black text-amber-300 drop-shadow-lg">${escapeHtml(dbz.countdownText)}</div>
+        </div>
+      `;
+    } else if (dbz.phase === "playing") {
+      centerContentHtml = `
+        <div class="absolute inset-0 pointer-events-none">
+          <div class="absolute top-1/2 -translate-y-1/2 left-[16%] right-[7%] h-1.5 rounded-full bg-white/15"></div>
+          <div
+            class="dbz-clash-ring absolute top-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-sky-300 flex items-center justify-center text-[10px] font-black text-white bg-sky-500/20"
+            style="left:${DBZ_RING_PCT}%"
+          >
+            擋!
+          </div>
+          <div id="dbzNotesLayer" class="absolute inset-0"></div>
+          <div id="dbzJudgeLayer" class="absolute inset-0"></div>
+        </div>
+      `;
+    } else {
+      const tier = dbz.rewardTier || resolveDbzRewardTier(dbz.missCount);
+      const resultTitle = tier === "ur"
+        ? `★ 神級對波！僅失誤 ${dbz.missCount} 次（必中 UR 資格）`
+        : tier === "normal"
+          ? `✓ 成功撞開！失誤 ${dbz.missCount} 次（一般隨機卡資格）`
+          : `✖ 失誤 ${dbz.missCount} 次（超過 ${DBZ_MAX_NORMAL_MISS} 次，本局無獎勵）`;
+      centerContentHtml = `
+        <div class="text-center z-10 px-4 space-y-1.5">
+          <div class="font-serif-tc text-base sm:text-lg font-black ${tier === "ur" ? "text-amber-300" : tier === "normal" ? "text-cyan-300" : "text-rose-300"}">${escapeHtml(resultTitle)}</div>
+          <div class="text-xs font-bold text-slate-200">
+            PERFECT ${dbz.perfectCount} ／ GREAT ${dbz.greatCount} ／ MISS ${dbz.missCount} ／ 最高連擊 ${dbz.maxCombo}
+          </div>
+          ${dbz.missCount === 0 ? `<div class="text-[11px] font-black text-amber-300">🏆 0 失誤達成榮譽稱號「氣功之王」！</div>` : ""}
+          <button
+            type="button"
+            id="btnDbzPlayAgain"
+            ${dbz.isDrawingReward ? "disabled" : ""}
+            class="mt-1 px-6 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-black text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+          >
+            ↻ 再對波一次
+          </button>
+        </div>
+      `;
+    }
+
+    let rewardHtml = "";
+    if (dbz.phase === "finished") {
+      if (dbz.isDrawingReward) {
+        rewardHtml = `<div class="rounded-2xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs font-bold text-purple-800">⏳ 正在連線 AniList 抽取獎勵卡……</div>`;
+      } else if (dbz.rewardError) {
+        rewardHtml = `
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-rose-800">
+            <span>⚠ ${escapeHtml(dbz.rewardError)}</span>
+            <button type="button" id="btnDbzRetryReward" class="px-3 py-1 rounded-xl bg-rose-600 text-white font-black cursor-pointer">🔄 重試領獎</button>
+          </div>
+        `;
+      } else if (dbz.rewardSkippedDailyLimit) {
+        rewardHtml = `<div class="rounded-2xl border border-stone-200 bg-stone-100 px-4 py-2.5 text-xs font-bold text-stone-700">${escapeHtml(dbz.rewardNote)}</div>`;
+      } else if (dbz.rewardCard) {
+        rewardHtml = `
+          <div class="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-3 flex flex-col sm:flex-row items-center gap-3">
+            <div role="button" tabindex="0" id="dbzRewardPreviewTrigger" class="inline-flex flex-col items-center gap-1 rounded-2xl border border-stone-200 hover:border-amber-500 bg-white p-2 shadow-sm cursor-pointer transition">
+              <span class="text-[10px] font-black text-amber-800">✓ 已獲得（點擊放大）</span>
+              <div class="ygo-card-slot pointer-events-none">
+                <div class="ygo-card-scaler scale-grid">${renderCardHtml(dbz.rewardCard)}</div>
+              </div>
+            </div>
+            <div class="text-xs font-bold text-stone-800 space-y-1">
+              <div class="text-sm font-black">${escapeHtml(dbz.rewardCard.name)}（${escapeHtml(dbz.rewardCard.rarity)}）</div>
+              <div>${escapeHtml(dbz.rewardNote)}</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    area.innerHTML = `
+      <!-- 上方：玩家角色 ｜ 中央節奏對波橫格 ｜ 敵人角色（依附圖配置） -->
+      <div class="grid grid-cols-1 md:grid-cols-[148px_1fr_148px] gap-3 items-stretch">
+        <!-- 左：我方角色 -->
+        <div id="dbzPlayerPortraitBox" class="rounded-2xl border-2 border-sky-400 bg-sky-50/70 p-2.5 flex flex-col items-center justify-between gap-1.5 shadow-sm">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-600 text-white">我方角色</span>
+          <img src="${escapeHtml(pFighter.img)}" alt="${escapeHtml(pFighter.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(pFighter.fallback)}';" class="w-24 h-28 rounded-xl object-cover object-top border-2 border-white shadow bg-slate-900" />
+          <div class="text-center leading-tight">
+            <div class="text-sm font-black text-stone-900">${escapeHtml(pFighter.name)}</div>
+            <div class="text-[10px] font-bold text-sky-800 truncate max-w-[120px]">${escapeHtml(pFighter.beamName)}</div>
+          </div>
+        </div>
+
+        <!-- 中：節奏對波主畫面 -->
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-stone-900 text-stone-100 text-[11px] font-bold">
+            <span>波數：<strong id="dbzLiveProgress" class="text-white tabular-nums">${dbz.resolvedCount} / ${dbz.totalNotes}</strong></span>
+            <span>失誤：<strong id="dbzLiveMiss" class="${dbz.missCount <= 1 ? "text-amber-300" : dbz.missCount <= DBZ_MAX_NORMAL_MISS ? "text-cyan-300" : "text-rose-400"} tabular-nums">${dbz.missCount} 次</strong></span>
+            <span id="dbzLiveCombo" class="text-amber-300 tabular-nums">${dbz.combo} COMBO</span>
+            <span class="${dailyClaimed ? "text-stone-400" : "text-emerald-300"}">${dailyClaimed ? "今日已領獎" : "今日可領獎"}</span>
+          </div>
+
+          <!-- 對波勢力拉鋸條 -->
+          <div class="h-2.5 rounded-full bg-rose-900/90 border border-stone-700 overflow-hidden">
+            <div id="dbzClashBarFill" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-300 transition-all duration-150" style="width:${dbz.clashBalance}%"></div>
+          </div>
+
+          <div
+            id="dbzTrackLane"
+            class="dbz-track-bg relative flex-1 min-h-[158px] rounded-2xl border-2 border-stone-800 overflow-hidden flex items-center justify-center shadow-inner select-none ${dbz.phase === "playing" ? "cursor-pointer" : ""}"
+          >
+            ${centerContentHtml}
+          </div>
+
+          ${dbz.phase === "playing" ? `
+            <button
+              type="button"
+              id="btnDbzDeflect"
+              class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-500 via-cyan-400 to-amber-400 hover:brightness-110 active:scale-[0.98] text-stone-950 font-black text-base tracking-widest shadow-md cursor-pointer transition"
+            >
+              ⚡ 彈開／對波！（空白鍵 SPACE 或點這裡）
+            </button>
+          ` : ""}
+        </div>
+
+        <!-- 右：敵方角色 -->
+        <div class="rounded-2xl border-2 border-rose-400 bg-rose-50/70 p-2.5 flex flex-col items-center justify-between gap-1.5 shadow-sm">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white">敵方角色</span>
+          <img src="${escapeHtml(eFighter.img)}" alt="${escapeHtml(eFighter.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(eFighter.fallback)}';" class="w-24 h-28 rounded-xl object-cover object-top border-2 border-white shadow bg-slate-900" />
+          <div class="text-center leading-tight">
+            <div class="text-sm font-black text-stone-900">${escapeHtml(eFighter.name)}</div>
+            <div class="text-[10px] font-bold text-rose-800 truncate max-w-[120px]">${escapeHtml(eFighter.beamName)}</div>
+          </div>
+        </div>
+      </div>
+
+      ${rewardHtml}
+
+      <!-- 下方：選擇我方 / 敵方切換 ＋ 七位七龍珠 Z 角色 -->
+      <div class="space-y-2.5 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-xl bg-stone-200/80 p-1 gap-1">
+            <button
+              type="button"
+              data-dbz-target="player"
+              ${isBusy ? "disabled" : ""}
+              class="dbz-target-btn px-3 py-1 rounded-lg text-xs font-black transition cursor-pointer disabled:opacity-50 ${dbz.pickTarget === "player" ? "bg-sky-600 text-white shadow-sm" : "text-stone-700 hover:bg-white/70"}"
+            >
+              選擇我方角色（目前：${escapeHtml(pFighter.name)}）
+            </button>
+            <button
+              type="button"
+              data-dbz-target="enemy"
+              ${isBusy ? "disabled" : ""}
+              class="dbz-target-btn px-3 py-1 rounded-lg text-xs font-black transition cursor-pointer disabled:opacity-50 ${dbz.pickTarget === "enemy" ? "bg-rose-600 text-white shadow-sm" : "text-stone-700 hover:bg-white/70"}"
+            >
+              選擇敵方角色（目前：${escapeHtml(eFighter.name)}）
+            </button>
+          </div>
+          <span class="text-[11px] font-bold text-stone-500">七龍珠 Z 全 7 位角色（點擊下方頭像指派）</span>
+        </div>
+
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+          ${DBZ_ROSTER.map((ch) => {
+            const isP = ch.id === dbz.selectedPlayerId;
+            const isE = ch.id === dbz.selectedEnemyId;
+            const borderCls = isP && isE
+              ? "border-purple-600 bg-purple-50 ring-2 ring-purple-300"
+              : isP
+                ? "border-sky-600 bg-sky-50 ring-2 ring-sky-300"
+                : isE
+                  ? "border-rose-600 bg-rose-50 ring-2 ring-rose-300"
+                  : "border-stone-200 bg-white hover:border-stone-400";
+            return `
+              <button
+                type="button"
+                data-dbz-char="${ch.id}"
+                ${isBusy ? "disabled" : ""}
+                class="dbz-char-btn relative rounded-2xl border-2 p-1.5 flex flex-col items-center gap-1 transition cursor-pointer disabled:opacity-55 ${borderCls}"
+              >
+                <div class="flex flex-wrap gap-0.5 absolute top-1 left-1 right-1 justify-center pointer-events-none">
+                  ${isP ? `<span class="px-1.5 py-0.5 rounded bg-sky-600 text-white text-[9px] font-black leading-none">我</span>` : ""}
+                  ${isE ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black leading-none">敵</span>` : ""}
+                </div>
+                <img
+                  src="${escapeHtml(ch.img)}"
+                  alt="${escapeHtml(ch.name)}"
+                  referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='${escapeHtml(ch.fallback)}';"
+                  class="w-full aspect-[3/4] max-h-24 rounded-xl object-cover object-top bg-slate-900 border border-stone-200"
+                />
+                <span class="text-xs font-black text-stone-900">${escapeHtml(ch.name)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    area.querySelectorAll(".dbz-target-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (dbz.phase === "playing" || dbz.phase === "countdown") return;
+        dbz.pickTarget = btn.dataset.dbzTarget === "enemy" ? "enemy" : "player";
+        renderDbzGame();
+      });
+    });
+    area.querySelectorAll(".dbz-char-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (dbz.phase === "playing" || dbz.phase === "countdown") return;
+        const cid = btn.dataset.dbzChar;
+        if (dbz.pickTarget === "enemy") {
+          dbz.selectedEnemyId = cid;
+        } else {
+          dbz.selectedPlayerId = cid;
+        }
+        if (typeof playGameSfx === "function") playGameSfx("click");
+        renderDbzGame();
+      });
+    });
+    document.getElementById("btnDbzStart")?.addEventListener("click", startDbzGame);
+    document.getElementById("btnDbzPlayAgain")?.addEventListener("click", startDbzGame);
+    document.getElementById("btnDbzDeflect")?.addEventListener("click", handleDbzStrike);
+    if (dbz.phase === "playing") {
+      document.getElementById("dbzTrackLane")?.addEventListener("click", handleDbzStrike);
+    }
+    document.getElementById("btnDbzRetryReward")?.addEventListener("click", claimDbzBeamReward);
+    document.getElementById("dbzRewardPreviewTrigger")?.addEventListener("click", () => {
+      if (dbz.rewardCard && typeof openCardModalWithCard === "function") {
+        openCardModalWithCard(dbz.rewardCard, { mode: "zoom" });
+      }
+    });
+  }
+
+  // 全域鍵盤空白鍵 / K / J 反彈氣功（僅在對波戰進行中攔截）
+  document.addEventListener("keydown", (e) => {
+    if (otakuState.dbz.phase !== "playing") return;
+    if (e.repeat) return;
+    if (e.code === "Space" || e.code === "KeyJ" || e.code === "KeyK" || e.code === "Enter") {
+      const otakuSec = document.getElementById("tab-otaku");
+      if (otakuSec && !otakuSec.classList.contains("hidden")) {
+        e.preventDefault();
+        handleDbzStrike();
+      }
+    }
+  });
+
+  // 離開宅達人分頁時安全停止對波計時器
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    if (btn.dataset.tab !== "otaku") {
+      btn.addEventListener("click", () => {
+        if (otakuState.dbz.phase === "playing" || otakuState.dbz.phase === "countdown") {
+          resetDbzGame();
+        }
+      });
+    }
+  });
+
   document.getElementById("otakuCvNextBtn")?.addEventListener("click", buildCvQuestion);
   document.getElementById("otakuFavNextBtn")?.addEventListener("click", buildFavQuestion);
   document.getElementById("otakuApothecaryResetBtn")?.addEventListener("click", () => initApothecaryBoard({ resetLine: true }));
+  document.getElementById("otakuDbzResetBtn")?.addEventListener("click", resetDbzGame);
   document.getElementById("otakuPkResetBtn")?.addEventListener("click", () => resetPkMatch({ keepStriker: false }));
   document.getElementById("otakuRpsResetBtn")?.addEventListener("click", () => resetRpsGame("select"));
 
@@ -15498,15 +16437,17 @@ function initCrossoverBrawl() {
       if (!otakuState.favQuestion) buildFavQuestion();
       renderRarityGame();
       renderApothecaryGame();
+      renderDbzGame();
       renderPkGame();
       renderRpsGame();
     });
   });
 
-  // 初始更新狀態徽章、藥師少女的藥屋、PK大戰與猜拳區
+  // 初始更新狀態徽章、藥師少女的藥屋、龍珠對波戰、PK大戰與猜拳區
   updateOtakuStatusBadges();
   renderRarityGame();
   renderApothecaryGame();
+  renderDbzGame();
   renderPkGame();
   renderRpsGame();
 })();
